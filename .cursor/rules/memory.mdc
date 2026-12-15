@@ -1,0 +1,23 @@
+---
+description: Cơ chế bộ nhớ lâu dài dạng file cho agent
+alwaysApply: true
+---
+# Memory
+
+**Đầu mỗi task** (trước khi làm bất cứ việc gì khác):
+1. Đọc toàn bộ file trong `.cursor/memory/`: `README.md`, `user-profile.md`, `behavior.md`, `project.md`, `journal.md`.
+2. Áp dụng các sở thích và quyết định trong đó cho task hiện tại. Nếu bộ nhớ mâu thuẫn với yêu cầu mới của người dùng, làm theo yêu cầu mới và ghi lại thay đổi.
+
+**Cuối mỗi task** (trước khi trả lời tổng kết):
+1. Ghi thêm các sự thật/quyết định bền vững mới vào đúng file:
+   - thông tin về người dùng → `user-profile.md`
+   - sở thích thường trực → `behavior.md`
+   - quyết định dự án (mục tiêu, stack, kiến trúc, quy ước) → `project.md`
+   - tóm tắt phiên → `journal.md` (1–3 dòng)
+2. Mỗi mục là một câu tự đủ nghĩa, có ngày: `- [YYYY-MM-DD] ...`.
+3. Không ghi trùng mục đã có.
+4. Sự thật cũ không còn đúng: không xoá; thêm mục mới ghi điều gì đã đổi và từ khi nào, đánh dấu mục cũ `(đã thay thế YYYY-MM-DD)`.
+5. Không bao giờ lưu mật khẩu, token, API key, cookie, private key hay dữ liệu nhạy cảm.
+6. Nếu không có gì mới đáng nhớ thì không cần ghi.
+
+Chi tiết cơ chế: `.cursor/memory/README.md`.

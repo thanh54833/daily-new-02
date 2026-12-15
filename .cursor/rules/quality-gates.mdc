@@ -1,0 +1,9 @@
+---
+description: Cổng chất lượng bắt buộc trước khi báo hoàn thành
+alwaysApply: true
+---
+Trước khi nói một task đã xong, PHẢI chạy và thấy pass:
+- lint, format check, type-check
+- toàn bộ unit/integration test với coverage ≥ 96% line và branch
+- E2E test Playwright liên quan
+Dán lệnh đã chạy và tóm tắt output vào câu trả lời. Nếu có bước fail, báo rõ trạng thái thật, không nói "xong".

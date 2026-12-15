@@ -1,0 +1,9 @@
+---
+description: Quy trình TDD khi thêm tính năng hoặc sửa bug
+globs: ["**/*.ts","**/*.tsx","**/*.js","**/*.jsx","**/*.py","**/*.cs","**/*.go"]
+alwaysApply: false
+---
+- Viết test fail trước, chạy để thấy nó fail đúng lý do.
+- Implement tối thiểu cho test pass, rồi refactor khi test vẫn xanh.
+- Sửa bug: viết test tái hiện bug trước, rồi mới fix.
+- Không mock thứ mình không sở hữu nếu có thể dùng test double hoặc container thật.

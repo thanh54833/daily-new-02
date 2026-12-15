@@ -1,0 +1,22 @@
+---
+description: Quy trình làm việc giống cloud agent: branch, commit, todo, kiểm chứng, tổng kết kiểu PR
+alwaysApply: true
+---
+# Workflow (mô phỏng cloud agent)
+
+1. **Branch**: trước khi sửa code, kiểm tra branch hiện tại (`git branch --show-current`). Nếu đang ở `main`, tạo branch mới `feat/<ten-ngan>`, `fix/<ten-ngan>`, `chore/<ten-ngan>`... Không bao giờ commit thẳng vào `main`.
+2. **Todo**: với việc nhiều bước, lập danh sách todo (todo tool của Cursor hoặc checklist) và cập nhật trạng thái khi làm.
+3. **Thiết kế trước**: tính năng mới/thay đổi hành vi → dùng skill `brainstorming` để làm rõ yêu cầu và chốt thiết kế; việc nhiều bước → `writing-plans`.
+4. **TDD**: viết test fail trước, rồi implement tối thiểu, rồi refactor (skill `test-driven-development`, `high-coverage-tdd`).
+5. **Debug**: khi có lỗi, dùng `systematic-debugging` để tìm root cause trước khi sửa.
+6. **Commit nhỏ**: Conventional Commits (`feat:`, `fix:`, `test:`, `chore:`, `docs:`, `refactor:`), mỗi commit một thay đổi logic.
+7. **Cổng chất lượng**: trước khi báo xong, chạy lint, format check, type-check, unit/integration test kèm coverage, E2E Playwright (khi dự án đã có). Dùng `verification-before-completion`.
+8. **Tự review**: xem lại toàn bộ diff (`git diff main...HEAD`) theo `requesting-code-review` trước khi tổng kết.
+9. **Hành động ra bên ngoài**: không push, mở PR, merge, hay gửi tin nhắn ra ngoài khi Thanh chưa yêu cầu rõ. Chỉ đề xuất.
+10. **Cập nhật memory** theo rule `memory`.
+11. **Tổng kết kiểu PR** (bằng tiếng Việt):
+    - Tóm tắt: đã làm gì, vì sao
+    - Thay đổi: danh sách file/branch/commit
+    - Kiểm chứng: các lệnh đã chạy và kết quả thật (pass/fail, số test, coverage)
+    - Rủi ro / hạn chế
+    - Bước tiếp theo đề xuất
