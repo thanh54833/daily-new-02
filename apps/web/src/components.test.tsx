@@ -1,3 +1,4 @@
+import '@testing-library/jest-dom/vitest'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -76,6 +77,15 @@ describe('metric sections', () => {
               tokens: '1000000000',
               changePercent: null,
             },
+            {
+              rank: 2,
+              model: 'n',
+              name: 'Other',
+              lab: 'x',
+              page: 'p',
+              tokens: '5',
+              changePercent: 5,
+            },
           ]}
         />
         <CountryTable
@@ -86,10 +96,11 @@ describe('metric sections', () => {
         />
       </>,
     )
-    expect(screen.getByText('-13%')).toBeTruthy()
+    expect(screen.getByText('-13%')).toHaveClass('down')
     await user.click(screen.getByRole('button', { name: 'Hôm qua' }))
     expect(screen.queryByText('-13%')).toBeNull()
     expect(screen.getByText('1.0B')).toBeTruthy()
+    expect(screen.getByText('5%')).toHaveClass('up')
     await user.click(screen.getByRole('button', { name: 'Tuần qua' }))
     expect(screen.getByText('-13%')).toBeTruthy()
     const codes = screen

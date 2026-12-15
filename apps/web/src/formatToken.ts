@@ -19,3 +19,11 @@ export function formatToken(raw: string): string {
   }
   return new Intl.NumberFormat('en-US').format(value)
 }
+
+export function formatAxis(value: number): string {
+  return formatToken(BigInt(Math.round(value)).toString())
+}
+
+export function formatTooltip(value: unknown): string {
+  return formatAxis(Number(value))
+}
