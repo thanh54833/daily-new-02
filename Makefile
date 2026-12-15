@@ -3,7 +3,11 @@
 API_URL := http://127.0.0.1:5080
 WEB_URL := http://127.0.0.1:5173
 
+MSG ?= push code
+
 pc:
+	git add -A
+	git commit -m "$(MSG)" || true
 	git push -u origin HEAD
 
 dev:
