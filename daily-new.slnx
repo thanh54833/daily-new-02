@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/apps/" />
+  <Folder Name="/apps/api/" />
+  <Folder Name="/apps/api/src/">
+    <Project Path="apps/api/src/Daily.Api/Daily.Api.csproj" />
+    <Project Path="apps/api/src/Daily.Application/Daily.Application.csproj" />
+    <Project Path="apps/api/src/Daily.Domain/Daily.Domain.csproj" />
+    <Project Path="apps/api/src/Daily.Infrastructure/Daily.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/apps/api/tests/">
+    <Project Path="apps/api/tests/Daily.Api.Tests/Daily.Api.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,95 @@
+{
+  "page": "https://opencode.ai/data/",
+  "updatedAt": "2026-12-15T04:11:00.000Z",
+  "summary": "DeepSeek dẫn đầu",
+  "extra": true,
+  "leaderboard": {
+    "pastWeek": [
+      {
+        "rank": 1,
+        "model": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "lab": "deepseek",
+        "page": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+        "tokens": 9007199254740993,
+        "changePercent": -13
+      }
+    ],
+    "pastDay": [
+      {
+        "rank": 1,
+        "model": "deepseek-v4.1-flash",
+        "name": "DeepSeek V4.1 Flash",
+        "lab": "deepseek",
+        "page": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+        "tokens": 1000000000
+      }
+    ]
+  },
+  "dailyTokens": [
+    {
+      "date": "2026-12-14",
+      "total": 1000000000000,
+      "models": { "deepseek-v4.1-flash": 1000000000000 }
+    }
+  ],
+  "weeklyTokens": [
+    {
+      "date": "2026-12-08",
+      "total": 2000000,
+      "models": { "deepseek-v4.1-flash": 2000000 }
+    }
+  ],
+  "dailyUniqueUsers": [
+    { "date": "2026-12-14", "total": 10, "models": { "deepseek-v4.1-flash": 10 } }
+  ],
+  "weeklyUniqueUsers": [
+    { "date": "2026-12-08", "total": 20, "models": { "deepseek-v4.1-flash": 20 } }
+  ],
+  "weeklyRetention": [
+    {
+      "rank": 1,
+      "model": "deepseek-v4.1-flash",
+      "name": "DeepSeek V4.1 Flash",
+      "page": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+      "retentionPercent": 87,
+      "eligibleUserWeeks": 1109280,
+      "retainedUserWeeks": 965515
+    }
+  ],
+  "sessionCost": [
+    { "model": "mimo-v2.6-flash", "costPerSessionUsd": 0.0065, "tokensPerSession": 1658248 }
+  ],
+  "tokenPricesUsdPer1M": [
+    { "model": "muse-ember-1.1", "input": 0, "output": 1.5, "cachedInput": 0.1 }
+  ],
+  "cacheRatio": [
+    {
+      "model": "seaglass-alpha",
+      "cachedInputPercent": 98.3,
+      "cachedInputTokens": 3006500000000,
+      "uncachedInputTokens": 53100000000
+    }
+  ],
+  "marketShare": [
+    {
+      "date": "2026-12-14",
+      "tokens": 5000000000,
+      "labs": [{ "lab": "DeepSeek", "tokens": 5000000000, "sharePercent": 100 }]
+    }
+  ],
+  "weeklyMarketShare": [
+    {
+      "date": "2026-12-08",
+      "tokens": 7000000000,
+      "labs": [
+        { "lab": "DeepSeek", "tokens": 7000000000, "sharePercent": 80 },
+        { "lab": "Other", "tokens": 1000000000, "sharePercent": 20 }
+      ]
+    }
+  ],
+  "countries": [
+    { "rank": 2, "country": "US", "tokens": 100, "sharePercent": 1 },
+    { "rank": 1, "country": "CN", "tokens": 414572200000000, "sharePercent": 21.1 }
+  ]
+}
