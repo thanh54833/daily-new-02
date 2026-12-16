@@ -4,10 +4,12 @@ from datetime import timedelta
 
 import pytest
 
+from app.leaderboards.d1_store import D1SnapshotStore
 from app.leaderboards.models import SnapshotStatus
 from app.leaderboards.scheduler import RETENTION
 from app.leaderboards.store import SqliteSnapshotStore
 
+from .fake_d1 import FakeD1
 from .fakes import entry
 
 TTL = timedelta(minutes=5)
@@ -17,10 +19,12 @@ WINDOW = timedelta(minutes=1)
 def make_store(kind: str):
     if kind == "sqlite":
         return SqliteSnapshotStore(":memory:")
+    if kind == "d1":
+        return D1SnapshotStore(FakeD1())
     raise AssertionError(kind)
 
 
-@pytest.fixture(params=["sqlite"])
+@pytest.fixture(params=["sqlite", "d1"])
 async def store(request):
     s = make_store(request.param)
     yield s
@@ -111,3 +115,11 @@ async def test_cooldown_returns_remaining_then_none_after_window(store, clock):
     assert await store.try_cooldown("b", clock.now, WINDOW) is None
     clock.advance(seconds=40)
     assert await store.try_cooldown("a", clock.now, WINDOW) is None
+
+
+async def test_save_ok_500_entries_all_stored_in_order(store, clock):
+    entries = [entry(i, f"M{i}", float(i)) for i in range(1, 501)]
+    await store.save_ok("s", "s/a", clock.now, entries)
+    snap = await store.latest("s/a", SnapshotStatus.OK)
+    assert [e.rank for e in snap.entries] == list(range(1, 501))
+    assert snap.entries[499].name == "M500"
