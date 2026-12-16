@@ -38,10 +38,10 @@ Không dùng cho: viết `SKILL.md` → `superpowers:writing-skills`; viết sla
 
 | Nút | Template | Nội dung chính |
 |---|---|---|
-| Root | `references/templates-root.md` | Map, Commands (một cổng verify), Workflow, Boundaries, Contract giữa app, Gotchas |
-| API/backend | `references/templates-api.md` | verify theo stack, cách thêm endpoint/nguồn, inject để test, env, hợp đồng JSON |
-| App FE, `packages/ui`, `packages/tokens` | `references/templates-web.md` | cấu trúc feature, server-state, token, surface brief, `/impeccable extract` |
-| Testing | `references/templates-testing.md` | `.claude/rules/testing-*.md` có `paths:`; lệnh chạy một test; fixture |
+| Root | `references/templates/root.md` | Map, Commands (một cổng verify), Workflow, Boundaries, Contract giữa app, Gotchas |
+| API/backend | `references/templates/api.md` | verify theo stack, cách thêm endpoint/nguồn, inject để test, env, hợp đồng JSON |
+| App FE, `packages/ui`, `packages/tokens` | `references/templates/web.md` | cấu trúc feature, server-state, token, surface brief, `/impeccable extract` |
+| Testing | `references/templates/testing.md` | `.claude/rules/testing-*.md` có `paths:`; lệnh chạy một test; fixture |
 | Config | `references/config.md` | shim, hook, rules, verify, CI, ghim toolchain |
 | Superpowers + Impeccable | `references/native.md` | giai đoạn/tình huống → chỗ nối trong repo |
 

@@ -1,6 +1,6 @@
 # Template: root `AGENTS.md`
 
-Điền từ bằng chứng của repo; xóa dòng không áp dụng; không để placeholder trong file cuối. Root ≤150 dòng. Chi tiết theo app nằm ở file lồng (`templates-api.md`, `templates-web.md`), testing ở `templates-testing.md`.
+Điền từ bằng chứng của repo; xóa dòng không áp dụng; không để placeholder trong file cuối. Root ≤150 dòng. Chi tiết theo app nằm ở file lồng (`api.md`, `web.md`), testing ở `testing.md`.
 
 ```markdown
 # <repo name>

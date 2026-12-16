@@ -4,7 +4,7 @@ Testing có hai cách đặt. Chọn theo placement, không làm cả hai cho c�
 
 | Trường hợp | Đặt ở đâu |
 |---|---|
-| Lệnh test và cách chạy một test của app | Dòng `Verify` trong `AGENTS.md` lồng của app (`templates-api.md`, `templates-web.md`) |
+| Lệnh test và cách chạy một test của app | Dòng `Verify` trong `AGENTS.md` lồng của app (`api.md`, `web.md` cùng thư mục) |
 | Luật khi viết/sửa file test, áp cho nhiều thư mục | `.claude/rules/testing-<app>.md` có `paths:` (nạp khi Read/Write/Edit file khớp) |
 | Thư mục test lớn (≥7 điểm placement và ≥5 dòng không có ở cha) | `<tests>/AGENTS.md` riêng (hiếm) |
 
