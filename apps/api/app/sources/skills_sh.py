@@ -38,11 +38,15 @@ def parse(html: str, board_key: str, *, min_rows: int) -> BoardResult:
         extra: dict[str, str] = {}
         if source is not None and source.get_text().strip():
             extra["source"] = source.get_text().strip()
-        if board_key.endswith("/hot") and len(figures) >= 2:
-            extra["change"] = figures[-1]
-            raw = figures[-2]
-        else:
-            raw = figures[-1]
+        # Đúng số cột đã biết: hot có lượt cài + change, hai tab kia chỉ có lượt cài. Lệch thì site đã đổi.
+        expected = 2 if board_key.endswith("/hot") else 1
+        if len(figures) != expected:
+            raise SourceParseError(
+                f"skills.sh: {board_key} có {len(figures)} cột số mỗi dòng, cần {expected} (định dạng có thể đã đổi)"
+            )
+        raw = figures[0]
+        if expected == 2:
+            extra["change"] = figures[1]
         value = parse_token_count(raw)
         if value is None:
             extra["raw"] = raw

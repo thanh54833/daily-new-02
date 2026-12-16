@@ -73,3 +73,20 @@ async def test_fetch_requests_three_tabs():
     boards = await SkillsShSource(client_for(handler)).fetch()
     assert seen == ["https://www.skills.sh/", "https://www.skills.sh/trending", "https://www.skills.sh/hot"]
     assert [b.board_key for b in boards] == ["skillssh/all-time", "skillssh/trending", "skillssh/hot"]
+
+
+def test_throws_when_trending_gains_an_extra_figure_column():
+    # Nếu site thêm cột số sau lượt cài, không được lấy nhầm cột đó làm lượt cài.
+    html = re.sub(
+        r'(<span class="font-mono text-sm text-foreground">[\d.,]+[KMB]?</span>)',
+        r'\1<span class="font-mono text-sm text-green-500">+12</span>',
+        fx("skillssh-trending.html"),
+    )
+    with pytest.raises(SourceParseError):
+        parse(html, "skillssh/trending", min_rows=10)
+
+
+def test_throws_when_hot_loses_change_column():
+    html = re.sub(r'<span class="font-mono text-sm min-w-\[3ch\][^"]*">[^<]*</span>', "", fx("skillssh-hot.html"))
+    with pytest.raises(SourceParseError):
+        parse(html, "skillssh/hot", min_rows=10)

@@ -58,7 +58,9 @@ def _parse_today(soup: BeautifulSoup) -> BoardResult:
 
 def _parse_coding(soup: BeautifulSoup) -> BoardResult:
     heading = next((h for h in soup.find_all(["h2", "h3"]) if h.get_text().strip() == CODING_HEADING), None)
-    table = heading.find_next("table") if heading else None
+    # Chỉ tìm trong mục của chính tiêu đề, không trượt sang bảng danh mục khác (cùng tiêu đề cột).
+    section = heading.find_parent("section") if heading else None
+    table = section.find("table") if section else None
     if not isinstance(table, Tag):
         raise SourceParseError(f"OpenRouter Apps: không thấy bảng '{CODING_HEADING}'")
     headers = [h.get_text().strip() for h in table.select("th[scope=col]")]

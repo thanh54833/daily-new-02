@@ -69,3 +69,12 @@ async def test_fetch_requests_apps_page():
     boards = await OpenRouterAppsSource(client_for(handler)).fetch()
     assert seen == ["https://openrouter.ai/apps"]
     assert [b.board_key for b in boards] == ["openrouterapps/top-today", "openrouterapps/top-coding-agents"]
+
+
+def test_throws_when_coding_table_missing_instead_of_borrowing_another_category():
+    html = fx("openrouter-apps.html")
+    heading = html.index("Top Coding Agents")
+    start = html.index("<table", heading)
+    end = html.index("</table>", start) + len("</table>")
+    with pytest.raises(SourceParseError):
+        parse(html[:start] + html[end:])
