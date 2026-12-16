@@ -1,9 +1,10 @@
 name: CI
 
+# Nhánh mặc định của repo hiện là feat/ui-redesign (chưa có main), nên push ở mọi nhánh đều chạy.
 on:
-  pull_request:
   push:
-    branches: [main]
+  pull_request:
+  workflow_dispatch:
 
 permissions: {}
 
