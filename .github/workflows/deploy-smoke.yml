@@ -45,10 +45,15 @@ jobs:
           url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
           echo "Worker: $url"
           sleep 20
+          npx --yes wrangler tail daily-new-smoke --format json > "$RUNNER_TEMP/tail.json" 2>"$RUNNER_TEMP/tail.err" &
+          sleep 10
           for path in hello probe?only=opencode probe?only=openrouter probe?only=arena probe?only=skillssh probe?only=openrouterapps probe?only=github; do
             echo "== $path"
             curl -sS -m 120 -w '\nHTTP %{http_code}\n' "$url/$path" | cut -c1-600 || true
           done
+          sleep 5
+          echo "== tail"
+          grep -E 'exception|Error|error|memory|Memory|limit' "$RUNNER_TEMP/tail.json" "$RUNNER_TEMP/tail.err" | cut -c1-700 | head -40 || true
       - name: Gói Workers của tài khoản (có thể thiếu quyền)
         continue-on-error: true
         run: |

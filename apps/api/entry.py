@@ -43,6 +43,15 @@ class _FetchClient:
         return None
 
 
+def _heap_mb() -> int | None:
+    try:
+        import pyodide_js
+
+        return int(pyodide_js._module.HEAPU8.byteLength / 1048576)
+    except Exception:
+        return None
+
+
 async def probe(only: str | None = None) -> list[dict]:
     # Import trong hàm để lỗi import (httpx/bs4 trên Pyodide) hiện ra trong kết quả, không làm sập Worker.
     from app.config import Settings
