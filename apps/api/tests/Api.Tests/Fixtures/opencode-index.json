@@ -1,0 +1,316 @@
+{
+ "page": "https://opencode.ai/data/",
+ "updatedAt": "2026-12-16T03:11:09.000Z",
+ "leaderboard": {
+  "pastWeek": [
+   {
+    "rank": 1,
+    "model": "deepseek-v4.1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "lab": "deepseek",
+    "page": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+    "tokens": 187505000000000,
+    "changePercent": -11
+   },
+   {
+    "rank": 2,
+    "model": "muse-ember-1.1",
+    "name": "Muse Ember 1.1",
+    "lab": "meta",
+    "page": "https://opencode.ai/data/meta/muse-ember-1-1",
+    "tokens": 41147000000000,
+    "changePercent": 889
+   },
+   {
+    "rank": 3,
+    "model": "subq-savant-1.4",
+    "name": "SubQ Savant 1.4",
+    "lab": "subquadratic",
+    "page": "https://opencode.ai/data/subquadratic/subq-savant-1-4",
+    "tokens": 30442000000000,
+    "changePercent": 101
+   },
+   {
+    "rank": 4,
+    "model": "hy4-flash",
+    "name": "Hy4 flash",
+    "lab": "tencent",
+    "page": "https://opencode.ai/data/tencent/hy4-flash",
+    "tokens": 7764000000000,
+    "changePercent": -31
+   },
+   {
+    "rank": 5,
+    "model": "mimo-v2.6-flash",
+    "name": "MiMo-V2.6-Flash",
+    "lab": "xiaomi",
+    "page": "https://opencode.ai/data/xiaomi/mimo-v2-6-flash",
+    "tokens": 2817000000000,
+    "changePercent": -16
+   },
+   {
+    "rank": 6,
+    "model": "glm-5.3-flash",
+    "name": "GLM-5.3-Flash",
+    "lab": "zhipu",
+    "page": "https://opencode.ai/data/zhipuai/glm-5-3-flash",
+    "tokens": 2803000000000,
+    "changePercent": -25
+   },
+   {
+    "rank": 7,
+    "model": "iceman",
+    "name": "iceman",
+    "lab": "unknown",
+    "page": "https://opencode.ai/data/unknown/iceman",
+    "tokens": 2782000000000,
+    "changePercent": -14
+   },
+   {
+    "rank": 8,
+    "model": "muse-spark-1.3-contributor",
+    "name": "Muse Spark 1.3 Contributor",
+    "lab": "meta",
+    "page": "https://opencode.ai/data/meta/muse-spark-1-3-contributor",
+    "tokens": 2736000000000,
+    "changePercent": -36
+   },
+   {
+    "rank": 9,
+    "model": "seaglass-alpha",
+    "name": "seaglass-alpha",
+    "lab": "unknown",
+    "page": "https://opencode.ai/data/unknown/seaglass-alpha",
+    "tokens": 2083000000000,
+    "changePercent": -70
+   },
+   {
+    "rank": 10,
+    "model": "glm-5.3",
+    "name": "GLM-5.3",
+    "lab": "zhipu",
+    "page": "https://opencode.ai/data/zhipuai/glm-5-3",
+    "tokens": 1375000000000,
+    "changePercent": -26
+   },
+   {
+    "rank": 11,
+    "model": "gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "lab": "openai",
+    "page": "https://opencode.ai/data/openai/gpt-6-luna",
+    "tokens": 1173000000000,
+    "changePercent": -13
+   },
+   {
+    "rank": 12,
+    "model": "nemotron-3.5-super-vl",
+    "name": "nemotron-3.5-super-vl",
+    "lab": "nvidia",
+    "page": "https://opencode.ai/data/nvidia/nemotron-3-5-super-vl",
+    "tokens": 1152000000000,
+    "changePercent": -17
+   },
+   {
+    "rank": 13,
+    "model": "nemotron-3.5-lightning",
+    "name": "Nemotron 3.5 Lightning 30B A3B",
+    "lab": "nvidia",
+    "page": "https://opencode.ai/data/nvidia/nemotron-3-5-lightning",
+    "tokens": 974000000000,
+    "changePercent": -19
+   },
+   {
+    "rank": 14,
+    "model": "deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro",
+    "lab": "deepseek",
+    "page": "https://opencode.ai/data/deepseek/deepseek-v4-pro",
+    "tokens": 651000000000,
+    "changePercent": -23
+   },
+   {
+    "rank": 15,
+    "model": "beam-1.0-501b-a23b",
+    "name": "Beam 1.0 501B A23B",
+    "lab": "reflection",
+    "page": "https://opencode.ai/data/reflection/beam-1-0-501b-a23b",
+    "tokens": 625000000000,
+    "changePercent": -39
+   },
+   {
+    "rank": 16,
+    "model": "kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "lab": "moonshot",
+    "page": "https://opencode.ai/data/moonshotai/kimi-k3-1-pro",
+    "tokens": 538000000000,
+    "changePercent": -8
+   },
+   {
+    "rank": 17,
+    "model": "flint-v1.1",
+    "name": "Flint 1.1",
+    "lab": "recursive",
+    "page": "https://opencode.ai/data/recursive/flint-v1-1",
+    "tokens": 411000000000,
+    "changePercent": null
+   },
+   {
+    "rank": 18,
+    "model": "qwen3.8-flash",
+    "name": "Qwen3.8 Flash",
+    "lab": "qwen",
+    "page": "https://opencode.ai/data/alibaba/qwen3-8-flash",
+    "tokens": 381000000000,
+    "changePercent": -24
+   }
+  ],
+  "pastDay": [
+   {
+    "rank": 1,
+    "model": "deepseek-v4.1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "lab": "deepseek",
+    "page": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+    "tokens": 37343000000000
+   },
+   {
+    "rank": 2,
+    "model": "muse-ember-1.1",
+    "name": "Muse Ember 1.1",
+    "lab": "meta",
+    "page": "https://opencode.ai/data/meta/muse-ember-1-1",
+    "tokens": 7301000000000
+   },
+   {
+    "rank": 3,
+    "model": "subq-savant-1.4",
+    "name": "SubQ Savant 1.4",
+    "lab": "subquadratic",
+    "page": "https://opencode.ai/data/subquadratic/subq-savant-1-4",
+    "tokens": 5769000000000
+   },
+   {
+    "rank": 4,
+    "model": "hy4-flash",
+    "name": "Hy4 flash",
+    "lab": "tencent",
+    "page": "https://opencode.ai/data/tencent/hy4-flash",
+    "tokens": 1469000000000
+   },
+   {
+    "rank": 5,
+    "model": "iceman",
+    "name": "iceman",
+    "lab": "unknown",
+    "page": "https://opencode.ai/data/unknown/iceman",
+    "tokens": 672000000000
+   },
+   {
+    "rank": 6,
+    "model": "glm-5.3-flash",
+    "name": "GLM-5.3-Flash",
+    "lab": "zhipu",
+    "page": "https://opencode.ai/data/zhipuai/glm-5-3-flash",
+    "tokens": 474000000000
+   },
+   {
+    "rank": 7,
+    "model": "mimo-v2.6-flash",
+    "name": "MiMo-V2.6-Flash",
+    "lab": "xiaomi",
+    "page": "https://opencode.ai/data/xiaomi/mimo-v2-6-flash",
+    "tokens": 465000000000
+   },
+   {
+    "rank": 8,
+    "model": "muse-spark-1.3-contributor",
+    "name": "Muse Spark 1.3 Contributor",
+    "lab": "meta",
+    "page": "https://opencode.ai/data/meta/muse-spark-1-3-contributor",
+    "tokens": 424000000000
+   },
+   {
+    "rank": 9,
+    "model": "glm-5.3",
+    "name": "GLM-5.3",
+    "lab": "zhipu",
+    "page": "https://opencode.ai/data/zhipuai/glm-5-3",
+    "tokens": 236000000000
+   },
+   {
+    "rank": 10,
+    "model": "gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "lab": "openai",
+    "page": "https://opencode.ai/data/openai/gpt-6-luna",
+    "tokens": 223000000000
+   },
+   {
+    "rank": 11,
+    "model": "nemotron-3.5-super-vl",
+    "name": "nemotron-3.5-super-vl",
+    "lab": "nvidia",
+    "page": "https://opencode.ai/data/nvidia/nemotron-3-5-super-vl",
+    "tokens": 167000000000
+   },
+   {
+    "rank": 12,
+    "model": "nemotron-3.5-lightning",
+    "name": "Nemotron 3.5 Lightning 30B A3B",
+    "lab": "nvidia",
+    "page": "https://opencode.ai/data/nvidia/nemotron-3-5-lightning",
+    "tokens": 156000000000
+   },
+   {
+    "rank": 13,
+    "model": "deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro",
+    "lab": "deepseek",
+    "page": "https://opencode.ai/data/deepseek/deepseek-v4-pro",
+    "tokens": 117000000000
+   },
+   {
+    "rank": 14,
+    "model": "beam-1.0-501b-a23b",
+    "name": "Beam 1.0 501B A23B",
+    "lab": "reflection",
+    "page": "https://opencode.ai/data/reflection/beam-1-0-501b-a23b",
+    "tokens": 97000000000
+   },
+   {
+    "rank": 15,
+    "model": "kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "lab": "moonshot",
+    "page": "https://opencode.ai/data/moonshotai/kimi-k3-1-pro",
+    "tokens": 89000000000
+   },
+   {
+    "rank": 16,
+    "model": "qwen3.8-flash",
+    "name": "Qwen3.8 Flash",
+    "lab": "qwen",
+    "page": "https://opencode.ai/data/alibaba/qwen3-8-flash",
+    "tokens": 71000000000
+   },
+   {
+    "rank": 17,
+    "model": "claude-haiku-5-5",
+    "name": "Claude Haiku 5.5",
+    "lab": "anthropic",
+    "page": "https://opencode.ai/data/anthropic/claude-haiku-5-5",
+    "tokens": 65000000000
+   },
+   {
+    "rank": 18,
+    "model": "flint-v1.1",
+    "name": "Flint 1.1",
+    "lab": "recursive",
+    "page": "https://opencode.ai/data/recursive/flint-v1-1",
+    "tokens": 64000000000
+   }
+  ]
+ }
+}

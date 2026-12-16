@@ -25,7 +25,7 @@ Một nơi duy nhất để **xem nhanh** các bảng xếp hạng/leaderboard A
 | Nguồn | Hiện trạng | Cách lấy dự kiến |
 |---|---|---|
 | OpenRouter | `api/v1/models` là JSON công khai; trang Rankings là Next.js (có dữ liệu RSC nhúng + 6 bảng HTML) | JSON nếu có endpoint cho rankings, nếu không phân tích HTML/RSC |
-| OpenCode Data | HTML render sẵn, 7 bảng ("Top models by tokens, past 7 days"…), robots.txt mời agent, có `llms.txt` | Phân tích bảng HTML (dễ nhất) |
+| OpenCode Data | Có JSON công khai `https://opencode.ai/data/index.json` (mục `leaderboard.pastWeek`/`pastDay`: rank, name, lab, tokens, changePercent); robots.txt mời agent | Đọc JSON, không cần parse HTML (cập nhật 2026-12-16 sau khi kiểm tra) |
 | Star History | Là công cụ vẽ, không phải bảng xếp hạng; dữ liệu gốc là số sao GitHub | Dùng GitHub API cho danh sách repo theo dõi (cần token để khỏi bị rate-limit) |
 | Artificial Analysis | Next.js, 1 bảng HTML + RSC nhúng (~1.3MB) | Phân tích RSC/HTML; robots cho phép |
 | arena.ai (LMArena) | **403, Cloudflare challenge** với client thường | Cần trình duyệt headless hoặc nguồn thay thế; hoãn |
