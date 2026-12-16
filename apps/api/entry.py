@@ -43,7 +43,7 @@ class _FetchClient:
         return None
 
 
-async def probe() -> list[dict]:
+async def probe(only: str | None = None) -> list[dict]:
     # Import trong hàm để lỗi import (httpx/bs4 trên Pyodide) hiện ra trong kết quả, không làm sập Worker.
     from app.config import Settings
     from app.leaderboards.services import build_sources
@@ -52,6 +52,8 @@ async def probe() -> list[dict]:
     out = []
     try:
         for source in build_sources(Settings.from_env({}), http):
+            if only and source.id != only:
+                continue
             t0 = time.perf_counter()
             try:
                 boards = await source.fetch()
@@ -81,9 +83,12 @@ async def probe() -> list[dict]:
 
 class Default(WorkerEntrypoint):
     async def fetch(self, request):
-        if request.url.endswith("/probe"):
+        if request.url.endswith("/hello"):
+            return Response("ok")
+        if "/probe" in request.url:
+            only = request.url.split("only=")[1] if "only=" in request.url else None
             try:
-                body = await probe()
+                body = await probe(only)
             except Exception as ex:
                 body = [{"source": "_setup", "ok": False, "error": f"{type(ex).__name__}: {ex}"[:300], "boards": 0, "wall_ms": 0}]
             return Response(json.dumps(body), headers={"content-type": "application/json"})

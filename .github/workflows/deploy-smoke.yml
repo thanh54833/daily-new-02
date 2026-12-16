@@ -44,10 +44,15 @@ jobs:
         run: |
           url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
           echo "Worker: $url"
-          for i in 1 2 3; do
-            curl -sS -m 120 "$url/probe" | python3 -m json.tool
-            sleep 5
+          sleep 20
+          for path in hello probe?only=opencode probe?only=openrouter probe?only=arena probe?only=skillssh probe?only=openrouterapps probe?only=github; do
+            echo "== $path"
+            curl -sS -m 120 -w '\nHTTP %{http_code}\n' "$url/$path" | cut -c1-600 || true
           done
+      - name: Gói Workers của tài khoản (có thể thiếu quyền)
+        continue-on-error: true
+        run: |
+          curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/subscriptions" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('success'), [ (x.get('rate_plan') or {}).get('public_name') for x in d.get('result') or []], d.get('errors'))"
       - name: CPU time (GraphQL analytics, có thể thiếu quyền)
         continue-on-error: true
         run: |
