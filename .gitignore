@@ -14,3 +14,7 @@ apps/web/blob-report/
 apps/web/playwright/.cache/
 
 .playwright-mcp/
+
+# coverage
+.coverage
+htmlcov/

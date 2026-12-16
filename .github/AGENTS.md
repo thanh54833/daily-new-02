@@ -8,6 +8,8 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 | `workflows/ci.yml` | Job `api` và `web`; chạy đúng các lệnh của `make verify` |
 | `workflows/zizmor.yml` | Lint workflow; chỉ chạy khi `.github/**` đổi hoặc `workflow_dispatch` |
 | `workflows/codeql.yml` | CodeQL cho `python` và `javascript-typescript`; push/PR lên `main` và lịch thứ Hai hằng tuần |
+| `workflows/test-backend.yml` | Chạy pytest có coverage cho `apps/api` (ngưỡng 90%); `pytest-cov` thêm bằng `--with`, không nằm trong `pyproject.toml` |
+| `workflows/coverage-status.yml` | Báo coverage lên PR qua `workflow_run`; chỉ chạy khi đặt `vars.ARTIFACT_VIEWER_ENABLED=true` (dùng dịch vụ artifact-viewer của FastAPI Cloud) |
 | `workflows/detect-conflicts.yml` | Gắn nhãn `conflicts` cho PR xung đột; `pull_request_target`, không checkout code PR |
 | `workflows/guard-dependencies.yml` | Đóng PR của người ngoài sửa `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`; cho qua chủ repo và `dependabot[bot]` |
 | `workflows/issue-manager.yml` | Tự đóng issue/PR theo nhãn; chỉ chạy khi `repository_owner` là `thanh54833` |
