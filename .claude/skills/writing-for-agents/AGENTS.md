@@ -12,7 +12,7 @@ Học từ `init-deep` (discovery song song, ma trận điểm vị trí), `crea
 ## Key files
 
 - `SKILL.md` — source of truth duy nhất cho workflow, bảng Templates, bảng Placement, Writing rules, quy tắc native (Impeccable, Superpowers).
-- `references/templates/` (`root.md`, `api.md`, `web.md`, `testing.md`) — một template cho mỗi nút (root, API/backend, app FE + `packages/ui` + `packages/tokens`, testing). Template lệch SKILL.md thì sửa cùng commit.
+- `templates/` (`root.md`, `api.md`, `web.md`, `testing.md`) — một template cho mỗi nút (root, API/backend, app FE + `packages/ui` + `packages/tokens`, testing). Template lệch SKILL.md thì sửa cùng commit.
 - `references/native.md` — giai đoạn Superpowers và tình huống Impeccable → chỗ nối trong repo. Tên lệnh Impeccable lấy từ `command-metadata.json` của skill `impeccable`.
 - `references/config.md` — checklist config đi kèm (shim, hook, rules, một cổng verify, CI, ghim toolchain) và mẫu hook format.
 - `references/rubric.md` — bảng điểm cơ học và 12 mục judgment. Trọng số phải khớp `scripts/score_agents.py`.
