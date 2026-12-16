@@ -44,6 +44,6 @@ brainstorming → writing-plans → test-driven-development → verification-bef
 - Chỉ ghi vào AGENTS.md những gì agent không tự suy ra được từ code; lệnh phải có nguồn trong `Makefile`, `package.json`, `pyproject.toml` hoặc CI.
 
 ## Gotchas
-- Remote chưa có `main`; nhánh mặc định là `feat/ui-redesign` và là đích của PR (kể cả PR Dependabot). CI chạy khi push ở mọi nhánh nên không cần PR để thấy kết quả.
+- Nhánh mặc định là `main` và là đích của PR (kể cả PR Dependabot). CI chạy khi push ở mọi nhánh nên không cần PR để thấy kết quả.
 - Spec migration Cloudflare (`docs/superpowers/specs/2026-12-16-fastapi-cloudflare-migration-design.md`) còn các cổng quyết định mở; phần deploy chưa làm, API hiện chạy local với SQLite. Chưa thêm code theo Workers/D1 khi chưa có plan được duyệt.
 - `.vaults/reports/dotnet-best-practices-2026.md` và `docs/superpowers/specs/2026-12-16-leaderboard-hub-design.md` mô tả stack .NET cũ; hiện trạng lấy từ spec as-built.

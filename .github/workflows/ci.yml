@@ -1,6 +1,6 @@
 name: CI
 
-# Nhánh mặc định của repo hiện là feat/ui-redesign (chưa có main), nên push ở mọi nhánh đều chạy.
+# Chạy khi push ở mọi nhánh (và workflow_dispatch), không cần PR để thấy kết quả.
 on:
   push:
   pull_request:
