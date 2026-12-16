@@ -1,3 +1,6 @@
+using Api.Features.Arena;
+using Api.Features.ArtificialAnalysis;
+using Api.Features.GitHub;
 using Api.Features.OpenCode;
 using Api.Features.OpenRouter;
 using Microsoft.EntityFrameworkCore;
@@ -29,12 +32,33 @@ public static class LeaderboardServices
         {
             c.Timeout = TimeSpan.FromSeconds(30);
             c.DefaultRequestHeaders.UserAgent.ParseAdd("daily-new-leaderboard/1.0");
-        });
+        }).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) });
 
         services.AddSingleton<ILeaderboardSource>(sp => new OpenCodeSource(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName), IntervalFor(config, "opencode")));
         services.AddSingleton<ILeaderboardSource>(sp => new OpenRouterSource(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName), IntervalFor(config, "openrouter")));
+
+        services.AddSingleton<ILeaderboardSource>(sp => new ArenaSource(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName), IntervalFor(config, "arena")));
+
+        // GitHub: bật khi có ít nhất một repo; token (user-secrets) là tuỳ chọn nhưng nên có để khỏi bị giới hạn 60 request/giờ.
+        var repos = (config.GetSection("Leaderboard:GitHub:Repos").Get<string[]>() ?? [])
+            .Where(r => !string.IsNullOrWhiteSpace(r)).ToArray();
+        if (repos.Length > 0)
+        {
+            var token = config["Leaderboard:GitHub:Token"];
+            services.AddSingleton<ILeaderboardSource>(sp => new GitHubStarsSource(
+                sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName), repos, token, IntervalFor(config, "github")));
+        }
+
+        // Artificial Analysis: chỉ bật khi có API key (miễn phí, tạo trên Insights Platform).
+        var aaKey = config["Leaderboard:ArtificialAnalysis:ApiKey"];
+        if (!string.IsNullOrWhiteSpace(aaKey))
+        {
+            services.AddSingleton<ILeaderboardSource>(sp => new ArtificialAnalysisSource(
+                sp.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName), aaKey, IntervalFor(config, "artificialanalysis")));
+        }
 
         if (config.GetValue("Leaderboard:SchedulerEnabled", true))
         {

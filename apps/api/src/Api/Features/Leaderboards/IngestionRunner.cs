@@ -1,9 +1,35 @@
+using System.Collections.Concurrent;
+
 namespace Api.Features.Leaderboards;
 
 public sealed partial class IngestionRunner(SnapshotStore store, TimeProvider clock, ILogger<IngestionRunner> log)
 {
-    /// <summary>Lấy dữ liệu một nguồn và ghi snapshot; mọi lỗi (trừ huỷ) được ghi thành snapshot lỗi.</summary>
+    private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
+
+    /// <summary>
+    /// Lấy dữ liệu một nguồn và ghi snapshot; mọi lỗi (trừ huỷ) được ghi thành snapshot lỗi.
+    /// Nếu nguồn đang được lấy (scheduler hoặc refresh tay), lần gọi này bỏ qua để không dồn dập.
+    /// </summary>
     public async Task RunAsync(ILeaderboardSource source, CancellationToken ct)
+    {
+        var gate = _locks.GetOrAdd(source.Id, _ => new SemaphoreSlim(1, 1));
+        if (!await gate.WaitAsync(0, ct))
+        {
+            LogAlreadyRunning(log, source.Id);
+            return;
+        }
+
+        try
+        {
+            await RunLockedAsync(source, ct);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    private async Task RunLockedAsync(ILeaderboardSource source, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
         IReadOnlyList<BoardResult> results;
@@ -40,6 +66,9 @@ public sealed partial class IngestionRunner(SnapshotStore store, TimeProvider cl
             await store.SaveOkAsync(source.Id, board.Key, now, result.Entries, ct);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Nguồn {SourceId} đang được lấy, bỏ qua lần gọi này")]
+    private static partial void LogAlreadyRunning(ILogger logger, string sourceId);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Lấy nguồn {SourceId} thất bại")]
     private static partial void LogFetchFailed(ILogger logger, string sourceId, Exception ex);

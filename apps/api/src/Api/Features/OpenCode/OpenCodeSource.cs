@@ -81,6 +81,11 @@ public sealed class OpenCodeSource(HttpClient http, TimeSpan? interval = null) :
             entries.Add(new BoardEntry(r, name.GetString()!, value, "tokens", extra));
         }
 
+        if (entries.Count > 0 && entries.All(e => e.Value is null))
+        {
+            throw new SourceParseException($"OpenCode: không đọc được giá trị tokens nào trong {prop} (định dạng có thể đã đổi)");
+        }
+
         return new BoardResult(key, entries);
     }
 

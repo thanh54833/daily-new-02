@@ -42,7 +42,13 @@ public static class TokenCount
             return false;
         }
 
-        value = n * multiplier;
+        var result = n * multiplier;
+        if (!double.IsFinite(result))
+        {
+            return false;
+        }
+
+        value = result;
         return true;
     }
 }

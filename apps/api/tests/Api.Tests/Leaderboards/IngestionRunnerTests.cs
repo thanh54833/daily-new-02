@@ -75,6 +75,28 @@ public class IngestionRunnerTests
     }
 
     [Fact]
+    public async Task Concurrent_runs_of_same_source_fetch_only_once()
+    {
+        using var f = new SqliteFixture();
+        var ct = TestContext.Current.CancellationToken;
+        var gate = new TaskCompletionSource();
+        var src = new FakeSource
+        {
+            OnFetch = async _ =>
+            {
+                await gate.Task;
+                return [new BoardResult("fake/main", [E(1)])];
+            },
+        };
+        var runner = Runner(f, new FakeTimeProvider());
+        var first = runner.RunAsync(src, ct);
+        await runner.RunAsync(src, ct); // lần hai thấy đang chạy nên bỏ qua ngay
+        gate.SetResult();
+        await first;
+        Assert.Equal(1, src.Calls);
+    }
+
+    [Fact]
     public async Task Cancellation_propagates()
     {
         using var f = new SqliteFixture();

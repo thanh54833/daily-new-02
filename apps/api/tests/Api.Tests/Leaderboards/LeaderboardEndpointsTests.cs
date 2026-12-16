@@ -146,4 +146,28 @@ public class LeaderboardEndpointsTests
         Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
         Assert.Equal(0, src.Calls);
     }
+
+    [Fact]
+    public async Task Refresh_with_foreign_Origin_returns_403()
+    {
+        var src = new FakeSource();
+        using var f = new ApiFactory(src);
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/leaderboards/fake/refresh");
+        req.Headers.Add("Origin", "https://evil.example");
+
+        var res = await f.CreateClient().SendAsync(req, Ct);
+
+        Assert.Equal(HttpStatusCode.Forbidden, res.StatusCode);
+        Assert.Equal(0, src.Calls);
+    }
+
+    [Fact]
+    public async Task Refresh_with_localhost_Origin_is_allowed()
+    {
+        using var f = new ApiFactory();
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/leaderboards/fake/refresh");
+        req.Headers.Add("Origin", "http://localhost:5173");
+
+        Assert.Equal(HttpStatusCode.OK, (await f.CreateClient().SendAsync(req, Ct)).StatusCode);
+    }
 }

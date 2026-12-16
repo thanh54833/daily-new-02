@@ -33,9 +33,14 @@ public class OpenCodeSourceTests
         Assert.Throws<SourceParseException>(() => OpenCodeSource.Parse("<html>blocked</html>"));
 
     [Fact]
+    public void Parse_throws_when_no_token_value_is_readable() =>
+        Assert.Throws<SourceParseException>(() => OpenCodeSource.Parse(
+            """{"leaderboard":{"pastWeek":[{"rank":1,"name":"M","tokens":"n/a"},{"rank":2,"name":"N","tokens":"?"}],"pastDay":[{"rank":1,"name":"M","tokens":5}]}}"""));
+
+    [Fact]
     public void Unreadable_tokens_gives_null_value_and_keeps_raw()
     {
-        const string json = """{"leaderboard":{"pastWeek":[{"rank":1,"name":"M","lab":"l","tokens":"n/a"}],"pastDay":[{"rank":1,"name":"M","lab":"l","tokens":5}]}}""";
+        const string json = """{"leaderboard":{"pastWeek":[{"rank":1,"name":"M","lab":"l","tokens":"n/a"},{"rank":2,"name":"N","lab":"l","tokens":9}],"pastDay":[{"rank":1,"name":"M","lab":"l","tokens":5}]}}""";
         var week = OpenCodeSource.Parse(json).Single(b => b.BoardKey.EndsWith("week", StringComparison.Ordinal));
         Assert.Null(week.Entries[0].Value);
         Assert.Equal("n/a", week.Entries[0].Extra["raw"]);

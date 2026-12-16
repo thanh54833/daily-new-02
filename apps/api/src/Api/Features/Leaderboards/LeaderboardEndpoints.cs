@@ -54,6 +54,13 @@ public static class LeaderboardEndpoints
                 return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Chỉ cho phép gọi từ localhost");
             }
 
+            // Chặn trang web lạ trong trình duyệt gọi chéo (CORS "simple request" không cần preflight).
+            if (http.Request.Headers.Origin.Count > 0
+                && !(Uri.TryCreate(http.Request.Headers.Origin[0], UriKind.Absolute, out var origin) && origin.IsLoopback))
+            {
+                return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Origin không được phép");
+            }
+
             var source = sources.FirstOrDefault(s => s.Id == sourceId);
             if (source is null)
             {

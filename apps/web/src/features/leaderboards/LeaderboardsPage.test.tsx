@@ -28,12 +28,17 @@ const board = (over: Partial<Board> = {}): Board => ({
   ...over,
 })
 
-function show(response: Board[] | Response) {
+function show(response: Board[] | Response, detail?: Board) {
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue(
-      response instanceof Response ? response : new Response(JSON.stringify(response), { status: 200 }),
-    ),
+    vi.fn((url: string) => {
+      if (detail && url.endsWith(`/api/leaderboards/${detail.key}`)) {
+        return Promise.resolve(new Response(JSON.stringify(detail), { status: 200 }))
+      }
+      return Promise.resolve(
+        response instanceof Response ? response.clone() : new Response(JSON.stringify(response), { status: 200 }),
+      )
+    }),
   )
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
@@ -55,7 +60,6 @@ it('shows a loading status first', () => {
 it('renders a card per board with rows in rank order and formatted values', async () => {
   show([board()])
   const card = await screen.findByRole('region', { name: 'Top models today' })
-  expect(within(card).getByText('Fake Source')).toBeInTheDocument()
   const rows = within(card).getAllByRole('row').slice(1)
   expect(rows).toHaveLength(3)
   expect(within(rows[0]).getByText('Model 1')).toBeInTheDocument()
@@ -87,13 +91,39 @@ it('renders a null value as a dash', async () => {
   expect(screen.queryByText('NaN')).not.toBeInTheDocument()
 })
 
-it('shows 5 rows and expands to 10 on request', async () => {
-  show([board({ entries: Array.from({ length: 10 }, (_, i) => entry(i + 1)) })])
+it('separates boards into one section per source, each with a heading', async () => {
+  show([
+    board({ key: 'a/1', sourceId: 'a', sourceName: 'Source A', title: 'Board A1' }),
+    board({ key: 'a/2', sourceId: 'a', sourceName: 'Source A', title: 'Board A2' }),
+    board({ key: 'b/1', sourceId: 'b', sourceName: 'Source B', title: 'Board B1' }),
+  ])
+  const a = await screen.findByRole('region', { name: 'Source A' })
+  const bSec = screen.getByRole('region', { name: 'Source B' })
+  expect(a).toHaveAttribute('id', 'source-a')
+  expect(within(a).getByText('2 bảng')).toBeInTheDocument()
+  expect(within(a).getByRole('region', { name: 'Board A1' })).toBeInTheDocument()
+  expect(within(a).queryByRole('region', { name: 'Board B1' })).not.toBeInTheDocument()
+  expect(within(bSec).getByRole('region', { name: 'Board B1' })).toBeInTheDocument()
+})
+
+it('shows 5 rows and expands to the full list from the detail endpoint', async () => {
+  const ten = Array.from({ length: 10 }, (_, i) => entry(i + 1))
+  const all = Array.from({ length: 18 }, (_, i) => entry(i + 1))
+  show([board({ entries: ten })], board({ entries: all }))
   const card = await screen.findByRole('region', { name: 'Top models today' })
   expect(within(card).getAllByRole('row')).toHaveLength(6)
   await userEvent.click(within(card).getByRole('button', { name: 'Xem thêm' }))
-  expect(within(card).getAllByRole('row')).toHaveLength(11)
+  expect(await within(card).findByText('Model 18')).toBeInTheDocument()
+  expect(within(card).getAllByRole('row')).toHaveLength(19)
   expect(within(card).getByRole('button', { name: 'Thu gọn' })).toHaveAttribute('aria-expanded', 'true')
+})
+
+it('falls back to the 10 rows already loaded when the detail request fails', async () => {
+  const ten = Array.from({ length: 10 }, (_, i) => entry(i + 1))
+  show([board({ entries: ten })])
+  const card = await screen.findByRole('region', { name: 'Top models today' })
+  await userEvent.click(within(card).getByRole('button', { name: 'Xem thêm' }))
+  expect(within(card).getAllByRole('row')).toHaveLength(11)
 })
 
 it('shows a page-level alert when the request fails', async () => {

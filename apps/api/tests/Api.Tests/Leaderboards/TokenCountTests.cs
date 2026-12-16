@@ -22,5 +22,9 @@ public class TokenCountTests
     [InlineData("")]
     [InlineData("n/a")]
     [InlineData("T")]
+    [InlineData("Infinity")]
+    [InlineData("NaN")]
+    [InlineData("9e305T")]
+    [InlineData("1e400")]
     public void TryParse_rejects_garbage(string input) => Assert.False(TokenCount.TryParse(input, out _));
 }

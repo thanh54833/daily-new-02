@@ -62,7 +62,12 @@ public sealed class SnapshotStore(IDbContextFactory<LeaderboardDb> dbFactory)
     public async Task<int> PruneAsync(DateTimeOffset olderThan, CancellationToken ct)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var ids = await db.Snapshots.Where(s => s.FetchedAt < olderThan)
+        // Snapshot thành công mới nhất của mỗi board luôn được giữ để thẻ còn dữ liệu cũ khi nguồn hỏng lâu.
+        var keep = await db.Snapshots.Where(s => s.Status == SnapshotStatus.Ok)
+            .GroupBy(s => s.BoardKey)
+            .Select(g => g.OrderByDescending(s => s.FetchedAt).Select(s => s.Id).First())
+            .ToListAsync(ct);
+        var ids = await db.Snapshots.Where(s => s.FetchedAt < olderThan && !keep.Contains(s.Id))
             .Select(s => s.Id).ToListAsync(ct);
         if (ids.Count == 0)
         {

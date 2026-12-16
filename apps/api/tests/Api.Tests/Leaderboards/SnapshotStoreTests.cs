@@ -92,4 +92,20 @@ public class SnapshotStoreTests
         Assert.Equal(1, await db.Snapshots.CountAsync(ct));
         Assert.Equal(1, await db.Entries.CountAsync(ct));
     }
+
+    [Fact]
+    public async Task Prune_keeps_newest_ok_snapshot_per_board_even_when_older_than_cutoff()
+    {
+        using var f = new SqliteFixture();
+        var ct = TestContext.Current.CancellationToken;
+        await f.Store.SaveOkAsync("s", "s/b", T1, [E(1, "ancient-1")], ct);
+        await f.Store.SaveOkAsync("s", "s/b", T1.AddDays(1), [E(1, "last-good")], ct);
+        await f.Store.SaveErrorAsync("s", "s/b", T1.AddDays(2), "broken", ct);
+
+        await f.Store.PruneAsync(T1.AddDays(60), ct);
+
+        var ok = await f.Store.LatestAsync("s/b", SnapshotStatus.Ok, ct);
+        Assert.Equal("last-good", ok!.Entries[0].Name);
+        Assert.Null(await f.Store.LatestAsync("s/b", SnapshotStatus.Error, ct));
+    }
 }

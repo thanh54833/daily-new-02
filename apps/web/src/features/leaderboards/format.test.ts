@@ -9,6 +9,11 @@ describe('formatValue', () => {
     [2e9, 'tokens', '2B'],
     [950, 'tokens', '950'],
     [0, 'tokens', '0'],
+    [999_950, 'tokens', '1M'],
+    [190317, 'stars', '190.3K'],
+    [1545.99, 'elo', '1546'],
+    [61.5, 'score', '61.5'],
+    [59, 'score', '59'],
   ])('formats %s %s as %s', (v, unit, out) => {
     expect(formatValue(v, unit)).toBe(out)
   })

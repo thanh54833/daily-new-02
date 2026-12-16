@@ -17,11 +17,11 @@ public class OpenRouterSourceTests
         Assert.Equal(10, board.Entries.Count);
         Assert.Equal(Enumerable.Range(1, 10), board.Entries.Select(e => e.Rank));
         var first = board.Entries[0];
-        Assert.Equal("DeepSeek V4.1 Flash 1017", first.Name);
+        Assert.Equal("DeepSeek V4.1 Flash 1214", first.Name);
         Assert.Equal("tokens", first.Unit);
-        Assert.Equal(84.6e12, first.Value!.Value, 3);
+        Assert.Equal(11e12, first.Value!.Value, 3);
         Assert.Equal("deepseek", first.Extra["author"]);
-        Assert.Equal("+17%", first.Extra["change"]);
+        Assert.Equal("+285%", first.Extra["change"]);
     }
 
     [Fact]
@@ -29,16 +29,36 @@ public class OpenRouterSourceTests
         Assert.Throws<SourceParseException>(() => OpenRouterSource.Parse(Fixture.Replace(">Rank<", ">#<", StringComparison.Ordinal)));
 
     [Fact]
+    public void Parse_uses_the_today_table_not_the_unlabeled_weekly_one()
+    {
+        // Bảng đầu trang (84.6T, không nhãn) không phải "today"; chỉ bảng dưới tiêu đề "Top models today" được chấp nhận.
+        var board = Assert.Single(OpenRouterSource.Parse(Fixture));
+        Assert.DoesNotContain(board.Entries, e => e.Value is > 80e12 and < 90e12);
+    }
+
+    [Fact]
+    public void Parse_throws_when_today_heading_is_missing_or_renamed() =>
+        Assert.Throws<SourceParseException>(() => OpenRouterSource.Parse(Fixture.Replace("Top models today, as text", "Top models this week, as text", StringComparison.Ordinal)));
+
+    [Fact]
     public void Parse_throws_when_token_column_header_changes() =>
-        Assert.Throws<SourceParseException>(() => OpenRouterSource.Parse(Fixture.Replace("tokens processed", "cost", StringComparison.Ordinal)));
+        Assert.Throws<SourceParseException>(() => OpenRouterSource.Parse(Fixture.Replace(">Tokens<", ">Cost<", StringComparison.Ordinal)));
 
     [Fact]
     public void Parse_throws_when_fewer_than_10_rows()
     {
         var html = Fixture;
-        var start = html.IndexOf("<tr", html.IndexOf("</tr>", StringComparison.Ordinal) + 5, StringComparison.Ordinal);
+        var today = html.IndexOf("Top models today, as text", StringComparison.Ordinal);
+        var start = html.IndexOf("<tr", html.IndexOf("</tr>", today, StringComparison.Ordinal) + 5, StringComparison.Ordinal);
         var end = html.IndexOf("</tr>", start, StringComparison.Ordinal) + 5;
         Assert.Throws<SourceParseException>(() => OpenRouterSource.Parse(html.Remove(start, end - start)));
+    }
+
+    [Fact]
+    public void Parse_throws_when_no_token_value_is_readable()
+    {
+        var html = System.Text.RegularExpressions.Regex.Replace(Fixture, @"(?<=<td[^>]*>)\d+(\.\d+)?[KMBT](?= ?(tokens)?</td>)", "many");
+        Assert.Throws<SourceParseException>(() => OpenRouterSource.Parse(html));
     }
 
     [Fact]

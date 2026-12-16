@@ -1,0 +1,66 @@
+{
+  "task": "Tìm hiểu cấu hình GitHub Actions của repo agentclientprotocol/agent-client-protocol",
+  "date": "2026-12-16",
+  "model": "claude-sonnet-5-5",
+  "request": "https://github.com/agentclientprotocol/agent-client-protocol đang cấu hình github action như nào",
+  "skills_invoked": [],
+  "agents_invoked": [],
+  "notes": "Phiên này không gọi skill hay agent nào; toàn bộ việc làm bằng tool Bash với gh CLI. Không sửa file nào trong repo daily-new.",
+  "steps": [
+    {
+      "step": 1,
+      "type": "tool",
+      "tool": "Bash",
+      "command": "gh api repos/agentclientprotocol/agent-client-protocol/contents/.github/workflows --jq '.[].name'",
+      "purpose": "Liệt kê các file workflow",
+      "result": ["ci.yml", "deny.yml", "publish-schema.yml", "release-plz.yml", "sync-registry.yml"]
+    },
+    {
+      "step": 2,
+      "type": "tool",
+      "tool": "Bash",
+      "command": "Vòng lặp gh api .../contents/.github/workflows/<file> --jq '.content' | base64 -d cho 5 file",
+      "purpose": "Đọc nội dung từng workflow",
+      "result": "Lấy đủ nội dung 5 file"
+    },
+    {
+      "step": 3,
+      "type": "answer",
+      "purpose": "Tổng hợp thành bảng workflow, các job của ci.yml và các điểm đáng chú ý",
+      "workflows": [
+        {
+          "file": "ci.yml",
+          "triggers": ["push main", "pull_request main", "workflow_dispatch"],
+          "jobs": ["msrv", "build", "rust-changes", "feature-powerset (4 partition)"]
+        },
+        {
+          "file": "deny.yml",
+          "triggers": ["cron 00:00 UTC", "push main khi đổi Cargo.toml/Cargo.lock", "pull_request"],
+          "does": "Audit dependency bằng cargo-deny"
+        },
+        {
+          "file": "publish-schema.yml",
+          "triggers": ["release published (tag schema-v1* hoặc schema-v2*)"],
+          "does": "Upload schema JSON vào release"
+        },
+        {
+          "file": "release-plz.yml",
+          "triggers": ["push main"],
+          "does": "release-plz release và release-pr, dùng GitHub App token"
+        },
+        {
+          "file": "sync-registry.yml",
+          "triggers": ["cron 00:15 UTC", "workflow_dispatch"],
+          "does": "Sinh docs registry, mở PR auto/sync-registry, bật auto-merge squash"
+        }
+      ],
+      "highlights": [
+        "Action ghim theo commit SHA",
+        "permissions tối thiểu, deny/publish-schema đặt {} rồi cấp theo job",
+        "ci.yml chỉ huỷ run cũ với PR",
+        "release-plz và sync-registry dùng GitHub App token để PR/tag kích hoạt workflow khác",
+        "Điều kiện repository_owner chặn fork chạy job release"
+      ]
+    }
+  ]
+}

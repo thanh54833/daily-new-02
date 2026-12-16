@@ -8,7 +8,8 @@ public sealed class OpenRouterSource(HttpClient http, TimeSpan? interval = null)
 {
     private const string TopModelsKey = "openrouter/top-models";
     private const int MinRows = 10;
-    private static readonly string[] ExpectedHeaders = ["Rank", "Model", "Author"];
+    private const string TodayHeading = "Top models today, as text";
+    private static readonly string[] ExpectedHeaders = ["Rank", "Model", "Author", "Tokens"];
     public static readonly Uri RankingsUri = new("https://openrouter.ai/rankings");
 
     public string Id => "openrouter";
@@ -26,12 +27,15 @@ public sealed class OpenRouterSource(HttpClient http, TimeSpan? interval = null)
     public static IReadOnlyList<BoardResult> Parse(string html)
     {
         using var doc = new HtmlParser().ParseDocument(html);
-        var table = doc.QuerySelectorAll("table").FirstOrDefault(HasRankModelAuthor)
-            ?? throw new SourceParseException("OpenRouter: không tìm thấy bảng Top models (Rank, Model, Author)");
-        var tokenHeader = Headers(table)[3];
-        if (!string.Equals(tokenHeader, "tokens processed", StringComparison.OrdinalIgnoreCase))
+        // Bảng đầu trang không có nhãn (là tab tuần); bảng "today" chỉ nhận diện được qua tiêu đề của phần văn bản đi kèm.
+        var heading = doc.QuerySelectorAll("h3").FirstOrDefault(h => h.TextContent.Trim() == TodayHeading)
+            ?? throw new SourceParseException($"OpenRouter: không thấy mục '{TodayHeading}'");
+        var table = heading.ParentElement?.QuerySelector("table")
+            ?? throw new SourceParseException("OpenRouter: mục today không có bảng");
+        var headers = Headers(table);
+        if (!headers.Take(ExpectedHeaders.Length).SequenceEqual(ExpectedHeaders))
         {
-            throw new SourceParseException($"OpenRouter: cột 4 là '{tokenHeader}', cần 'tokens processed'");
+            throw new SourceParseException($"OpenRouter: tiêu đề cột là [{string.Join(", ", headers)}], cần [{string.Join(", ", ExpectedHeaders)}, ...]");
         }
 
         var rows = table.QuerySelectorAll("tbody tr, tr").Where(r => r.QuerySelector("td") is not null).Distinct().ToList();
@@ -69,15 +73,14 @@ public sealed class OpenRouterSource(HttpClient http, TimeSpan? interval = null)
             entries.Add(new BoardEntry(rank, cells[1].TextContent.Trim(), value, "tokens", extra));
         }
 
+        if (entries.All(e => e.Value is null))
+        {
+            throw new SourceParseException("OpenRouter: không đọc được giá trị tokens nào (định dạng có thể đã đổi)");
+        }
+
         return [new BoardResult(TopModelsKey, entries)];
     }
 
     private static List<string> Headers(IElement table) =>
         table.QuerySelectorAll("th[scope=col], thead th").Select(h => h.TextContent.Trim()).ToList();
-
-    private static bool HasRankModelAuthor(IElement table)
-    {
-        var headers = Headers(table);
-        return headers.Count >= 4 && ExpectedHeaders.Select((h, i) => headers[i] == h).All(ok => ok);
-    }
 }

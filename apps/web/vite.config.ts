@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
   server: {
     port: 5173,
-    proxy: { '/api': 'http://localhost:5080' },
+    proxy: { '/api': process.env.API_URL ?? 'http://localhost:5080' },
   },
   test: {
     environment: 'jsdom',
