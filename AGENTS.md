@@ -12,7 +12,7 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 | `DESIGN.md` | Impeccable: token màu/typography và luật thiết kế |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Spec và plan từng feature. Hiện trạng leaderboard: `docs/superpowers/specs/2026-12-16-leaderboard-hub-as-built.md` |
 | `.vaults/reports/` | Báo cáo best practice làm cơ sở cho quy ước; workflow agent: `.vaults/reports/agent-workflow-current-stack-2026.md` |
-| `.github/workflows/` | `ci.yml` (chạy đúng các lệnh của `make verify`), `zizmor.yml` (lint workflow); `.github/dependabot.yml` |
+| `.github/workflows/` | `ci.yml` (chạy đúng các lệnh của `make verify`), `zizmor.yml` (lint workflow) và các workflow khác; `.github/dependabot.yml`. Danh sách, secret và cách sửa: `.github/AGENTS.md` |
 | `Makefile` | `make dev`, `make verify`, `make kills`, `make pc` (= `git add -A` + commit + push) |
 
 ## Commands

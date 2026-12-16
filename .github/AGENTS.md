@@ -39,3 +39,11 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 - Python và Node ghim ở `apps/api/.python-version` và `apps/web/.nvmrc`; workflow đọc đúng hai file này, không ghi số phiên bản trong YAML.
 - Workflow `pull_request_target` và `workflow_run` chỉ chạy từ file đã nằm trên `main`; kiểm thật sau khi merge, trước đó chỉ có zizmor.
 - Phiên bản release chỉ nằm trong `release-notes.md` (không đồng bộ vào `pyproject.toml`/`package.json`); script `scripts/prepare_release.py` dùng stdlib, test bằng `uv run --with pytest pytest scripts`, CI chưa chạy bộ test này.
+
+## Secret và biến
+| Tên | Dùng ở | Ghi chú |
+|---|---|---|
+| `secrets.PR_TOKEN` | `prepare-release`, `bump-pre-commit-hooks` | PAT fine-grained, quyền `contents` và `pull-requests` ghi; chủ repo tự tạo. Thiếu thì hai job báo lỗi. PR do token này tạo mới kích hoạt CI |
+| `secrets.CLOUDFLARE_API_TOKEN`, `secrets.CLOUDFLARE_ACCOUNT_ID` | `deploy` | Đã có trong repo |
+| `secrets.PROJECTS_TOKEN`, `vars.PROJECT_URL` | `add-to-project` | Tuỳ chọn; chưa đặt thì workflow bỏ qua |
+| `vars.ARTIFACT_VIEWER_ENABLED` | `coverage-status`, `test-backend` | `true` để đẩy coverage lên artifact-viewer; mặc định tắt |
