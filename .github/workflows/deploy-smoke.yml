@@ -42,13 +42,14 @@ jobs:
         run: uv run pywrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
       - name: Probe nguội lặp lại + tail
         run: |
-          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          sub=$(curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c "import json,sys; print((json.load(sys.stdin).get('result') or {}).get('subdomain') or '')")
+          url="https://daily-new-smoke.$sub.workers.dev"
           echo "URL found: ${url:+yes}"
           curl -sS "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/daily-new-smoke/settings" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | python3 -c "import json,sys; d=json.load(sys.stdin); r=d.get('result') or {}; print('settings:', {k:r.get(k) for k in ('limits','usage_model','compatibility_date','compatibility_flags')}, d.get('errors'))"
           npx --yes wrangler tail daily-new-smoke --format json > "$RUNNER_TEMP/tail.json" 2>"$RUNNER_TEMP/tail.err" &
           sleep 10
-          for i in 1 2 3 4 5 6 7 8; do
-            sleep 60
+          for i in 1 2 3 4 5; do
+            sleep 45
             printf "round %s cold? github: " "$i"
             curl -sS -m 90 -o /dev/null -w '%{http_code} %{time_total}s\n' "$url/probe?only=github" || true
             printf "round %s warm opencode: " "$i"
