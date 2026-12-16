@@ -12,6 +12,7 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 | `workflows/coverage-status.yml` | Báo coverage lên PR qua `workflow_run`; chỉ chạy khi đặt `vars.ARTIFACT_VIEWER_ENABLED=true` (dùng dịch vụ artifact-viewer của FastAPI Cloud) |
 | `workflows/pre-commit.yml` | Chạy `uvx prek run --all-files` trên PR (cấu hình ở `.pre-commit-config.yaml`; typos cho tiếng Việt ở `_typos.toml`) |
 | `workflows/bump-pre-commit-hooks.yml` | Hằng tháng nâng hook và mở PR; cần secret `PR_TOKEN`, thiếu thì job báo lỗi |
+| `workflows/playwright.yml` | E2E Playwright cho `apps/web` với API giả; chỉ chạy khi `apps/**` đổi (hoặc chạy tay) |
 | `workflows/detect-conflicts.yml` | Gắn nhãn `conflicts` cho PR xung đột; `pull_request_target`, không checkout code PR |
 | `workflows/guard-dependencies.yml` | Đóng PR của người ngoài sửa `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`; cho qua chủ repo và `dependabot[bot]` |
 | `workflows/issue-manager.yml` | Tự đóng issue/PR theo nhãn; chỉ chạy khi `repository_owner` là `thanh54833` |

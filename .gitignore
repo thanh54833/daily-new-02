@@ -18,3 +18,4 @@ apps/web/playwright/.cache/
 # coverage
 .coverage
 htmlcov/
+apps/web/playwright-report/
