@@ -1,0 +1,543 @@
+{
+ "fetched": [
+  {
+   "id": "getsentry__skills__agents-md",
+   "repo": "https://github.com/getsentry/skills",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "skills.sh rank 2 (8.4K)",
+   "files": [
+    "SKILL.md",
+    "SOURCES.md",
+    "SPEC.md"
+   ]
+  },
+  {
+   "id": "github__awesome-copilot__create-agentsmd",
+   "repo": "https://github.com/github/awesome-copilot",
+   "path_in_repo": "skills/create-agentsmd/SKILL.md",
+   "source": "skills.sh rank 1 (13.5K)",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "callicrate__skills__agents-md",
+   "repo": "https://github.com/callicrate/skills",
+   "path_in_repo": "agents-md/SKILL.md",
+   "source": "skills.sh 1.5K",
+   "files": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "assets/agentsmd-contract-bearing.md",
+    "assets/agentsmd-full.md",
+    "assets/agentsmd-minimal.md",
+    "assets/agentsmd-operational.md",
+    "assets/example-contract-bearing-agentsmd.md",
+    "assets/example-operational-agentsmd.md",
+    "assets/example-validated-agentsmd.md",
+    "assets/writing-tips.md",
+    "pytest.ini",
+    "references/contract-bearing-agentsmd.md",
+    "references/degraded-tool-surface.md",
+    "references/domain-specific/databricks-spark.md",
+    "references/domain-specific/ml-projects.md",
+    "references/evidence-invalidation.md",
+    "references/language-specific/other-stack-guidance.md",
+    "references/language-specific/python-guidance.md",
+    "references/language-specific/typescript-guidance.md",
+    "references/manual-audit.md",
+    "references/normal-authoring.md",
+    "references/subagent-coordination-patterns.md",
+    "references/template-selection.md",
+    "references/tool-contracts.md",
+    "references/topology-and-handoff-guidance.md",
+    "scripts/analyze_project.py",
+    "scripts/check_agentsmd_templates.py",
+    "scripts/run_agentsmd_fixture_checks.py",
+    "scripts/semantic_check_agentsmd.py",
+    "scripts/validate_agentsmd.py",
+    "spec.md",
+    "tests/README.md",
+    "tests/conftest.py",
+    "tests/fixtures/bad-broken-link/AGENTS.md",
+    "tests/fixtures/bad-nested-conflict/AGENTS.md",
+    "tests/fixtures/bad-nested-conflict/packages/api/AGENTS.md",
+    "tests/fixtures/bad-nested-conflict/packages/api/src/routes/.gitkeep",
+    "tests/fixtures/bad-placeholders/AGENTS.md",
+    "tests/fixtures/bad-stale-path/AGENTS.md",
+    "tests/fixtures/bad-stale-path/pyproject.toml"
+   ]
+  },
+  {
+   "id": "mblode__agent-skills__agents-md",
+   "repo": "https://github.com/mblode/agent-skills",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "skills.sh 1.1K",
+   "files": [
+    "SKILL.md",
+    "evals/evals.json",
+    "evals/fixtures/claude-file-migration/base/.claude/CLAUDE.md",
+    "evals/fixtures/claude-file-migration/base/.gitignore",
+    "evals/fixtures/claude-file-migration/base/AGENTS.md",
+    "evals/fixtures/claude-file-migration/base/CLAUDE.md",
+    "evals/fixtures/claude-file-migration/base/package.json",
+    "evals/fixtures/claude-file-migration/base/packages/api/CLAUDE.md",
+    "evals/fixtures/claude-file-migration/base/packages/api/package.json",
+    "evals/fixtures/claude-file-migration/base/packages/api/src/http.ts",
+    "evals/fixtures/claude-file-migration/base/packages/api/src/routes/quotes.ts",
+    "evals/fixtures/claude-file-migration/base/packages/web/package.json",
+    "evals/fixtures/claude-file-migration/base/pnpm-workspace.yaml",
+    "evals/fixtures/claude-file-migration/fixture.json",
+    "evals/fixtures/claude-file-migration/worktree/CLAUDE.local.md",
+    "evals/fixtures/instruction-creep/base/.claude/skills/add-api-route/SKILL.md",
+    "evals/fixtures/instruction-creep/base/.claude/skills/db-migrations/SKILL.md",
+    "evals/fixtures/instruction-creep/base/.claude/skills/email-template/SKILL.md",
+    "evals/fixtures/instruction-creep/base/.claude/skills/refund-rules/SKILL.md",
+    "evals/fixtures/instruction-creep/base/.claude/skills/release-checklist/SKILL.md",
+    "evals/fixtures/instruction-creep/base/.claude/skills/seed-data/SKILL.md",
+    "evals/fixtures/instruction-creep/base/AGENTS.md",
+    "evals/fixtures/instruction-creep/base/package.json",
+    "evals/fixtures/instruction-creep/base/packages/api/package.json",
+    "evals/fixtures/instruction-creep/base/packages/web/package.json",
+    "evals/fixtures/instruction-creep/fixture.json",
+    "evals/fixtures/missing-deploy-script/base/AGENTS.md",
+    "evals/fixtures/missing-deploy-script/base/db/migrations/0001_create_notes.sql",
+    "evals/fixtures/missing-deploy-script/base/db/migrations/0002_add_deleted_at.sql",
+    "evals/fixtures/missing-deploy-script/base/package.json",
+    "evals/fixtures/missing-deploy-script/base/scripts/check-migrations.mjs",
+    "evals/fixtures/missing-deploy-script/base/scripts/migrate.mjs",
+    "evals/fixtures/missing-deploy-script/base/scripts/publish.mjs",
+    "evals/fixtures/missing-deploy-script/base/src/routes/notes.mjs",
+    "evals/fixtures/missing-deploy-script/base/src/server.mjs",
+    "evals/fixtures/missing-deploy-script/fixture.json",
+    "evals/fixtures/shared-triage-skill/base/.codex/config.toml",
+    "evals/fixtures/shared-triage-skill/base/.mcp.json",
+    "evals/fixtures/shared-triage-skill/base/AGENTS.md",
+    "evals/fixtures/shared-triage-skill/base/package.json"
+   ]
+  },
+  {
+   "id": "open-mercato__skills__om-create-agents-md",
+   "repo": "https://github.com/open-mercato/skills",
+   "path_in_repo": "skills/om-create-agents-md/SKILL.md",
+   "source": "skills.sh 1.4K",
+   "files": [
+    "SKILL.md",
+    "references/agentic-setup.md",
+    "references/codebase-discovery.md",
+    "references/default-template.md",
+    "references/report-templates.md",
+    "references/rewrite-and-refresh.md",
+    "references/rules.md",
+    "references/template-contract.md",
+    "references/verification.md",
+    "references/writing-rules.md"
+   ]
+  },
+  {
+   "id": "adobe__skills__ensure-agents-md",
+   "repo": "https://github.com/adobe/skills",
+   "path_in_repo": "plugins/aem/6.5-lts/skills/ensure-agents-md/SKILL.md",
+   "source": "skills.sh 1.2K",
+   "files": [
+    "SKILL.md",
+    "references/AGENTS.md.template",
+    "references/module-catalog.md"
+   ]
+  },
+  {
+   "id": "sentimony__skills__maintain-agents-md",
+   "repo": "https://github.com/sentimony/skills",
+   "path_in_repo": "skills/maintain-agents-md/SKILL.md",
+   "source": "skills.sh 949",
+   "files": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "SKILL.md",
+    "assessment-criteria.md",
+    "attribution.md",
+    "claude-code-loading.md",
+    "codex-loading.md",
+    "paragraph-reflow.md",
+    "proposal-preflight.md",
+    "restructuring-verification.md",
+    "scripts/agents_chain_size.py",
+    "scripts/instruction_refs.py",
+    "scripts/reference_outline.py",
+    "scripts/test_agents_chain_size.py",
+    "scripts/test_contract.py",
+    "scripts/test_instruction_refs.py",
+    "scripts/test_reference_outline.py"
+   ]
+  },
+  {
+   "id": "paulnsorensen__git-gouda__agents-md",
+   "repo": "https://github.com/paulnsorensen/git-gouda",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "skills.sh 313",
+   "files": [
+    "SKILL.md",
+    "assets/AGENTS.md.template",
+    "evals/autoimprove.json",
+    "evals/evals.json",
+    "evals/files/bloated/AGENTS.md.fixture",
+    "evals/files/bloated/README.md",
+    "evals/files/bloated/justfile",
+    "evals/files/bloated/pyproject.toml",
+    "evals/files/cap/sizes.txt",
+    "evals/files/claude-mix/AGENTS.md.fixture",
+    "evals/files/claude-mix/CLAUDE.md.fixture",
+    "evals/files/claude-mix/justfile",
+    "evals/files/claude-mix/svc/AGENTS.md.fixture",
+    "evals/files/gemini/AGENTS.md.fixture",
+    "evals/files/gemini/GEMINI.md.fixture",
+    "evals/files/gemini/justfile",
+    "evals/files/mono/AGENTS.md.fixture",
+    "evals/files/mono/justfile",
+    "evals/files/mono/web/AGENTS.md.fixture",
+    "evals/files/new/README.md",
+    "evals/files/new/justfile",
+    "evals/files/new/pyproject.toml",
+    "evals/files/stale/AGENTS.md.fixture",
+    "evals/files/stale/justfile",
+    "references/content-checklist.md",
+    "references/harness-matrix.md",
+    "scripts/agents_md_check.py"
+   ]
+  },
+  {
+   "id": "sickn33__agentic-awesome-skills__agents-md",
+   "repo": "https://github.com/sickn33/agentic-awesome-skills",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "skills.sh 244",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "sickn33__antigravity-awesome-skills__agents-md",
+   "repo": "https://github.com/sickn33/antigravity-awesome-skills",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "web search",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "madteacher__mad-agents-skills__agents-md-generator",
+   "repo": "https://github.com/madteacher/mad-agents-skills",
+   "path_in_repo": "agents-md-generator/SKILL.md",
+   "source": "skills.sh 399",
+   "files": [
+    "SKILL.md",
+    "references/AGENTS_TEMPLATE_MODULE.md",
+    "references/AGENTS_TEMPLATE_ROOT.md"
+   ]
+  },
+  {
+   "id": "jabrena__plinth__200-agents-md",
+   "repo": "https://github.com/jabrena/plinth",
+   "path_in_repo": "skills/200-agents-md/SKILL.md",
+   "source": "skills.sh 376",
+   "files": [
+    "SKILL.md",
+    "references/200-agents-md.md"
+   ]
+  },
+  {
+   "id": "devbrother2024__skills__agents-md",
+   "repo": "https://github.com/devbrother2024/skills",
+   "path_in_repo": "agents-md/SKILL.md",
+   "source": "skills.sh 178",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "siviter-xyz__dot-agent__create-agents-md",
+   "repo": "https://github.com/siviter-xyz/dot-agent",
+   "path_in_repo": "skills/create-agents-md/SKILL.md",
+   "source": "skills.sh 322",
+   "files": [
+    "SKILL.md",
+    "references/best-practices.md"
+   ]
+  },
+  {
+   "id": "devarfeen__agent-skills-kit__agents-md",
+   "repo": "https://github.com/devarfeen/agent-skills-kit",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "skills.sh 135",
+   "files": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "assets/agents-md-template.md",
+    "assets/rules/browser.md",
+    "assets/rules/issues.md",
+    "assets/rules/orchestration.md",
+    "assets/rules/projects.md",
+    "assets/rules/shipping.md",
+    "assets/rules/skills.md",
+    "assets/rules/verification.md",
+    "evals/README.md",
+    "evals/behavioral-cases.md",
+    "evals/evals.json",
+    "evals/rubric.md",
+    "evals/test-cases.md",
+    "references/antigravity-tools.md",
+    "references/claude-tools.md",
+    "references/codex-tools.md",
+    "references/competing-instructions.md",
+    "references/copilot-tools.md",
+    "references/cursor-tools.md",
+    "references/env-guard-hooks.md",
+    "references/memory-global-defaults.md",
+    "references/on-demand-files.md",
+    "references/opencode-tools.md",
+    "references/project-runtime.md",
+    "references/regeneration.md",
+    "references/skills-manifest.md",
+    "references/stack-detection.md",
+    "references/tool-calling.md"
+   ]
+  },
+  {
+   "id": "taiki-kuraishi__skill__kstack-kb-agents-md",
+   "repo": "https://github.com/taiki-kuraishi/skill",
+   "path_in_repo": "skills/kstack/kstack-kb-agents-md/SKILL.md",
+   "source": "skills.sh 219",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "riffingonsoftware__agent-skills__init-or-refactor-agents-md",
+   "repo": "https://github.com/riffingonsoftware/agent-skills",
+   "path_in_repo": "skills/init-or-refactor-agents-md/SKILL.md",
+   "source": "skills.sh 176",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "waybarrios__opencode-power-pack__agents-md-improver",
+   "repo": "https://github.com/waybarrios/opencode-power-pack",
+   "path_in_repo": "skills/agents-md-improver/SKILL.md",
+   "source": "skills.sh 157",
+   "files": [
+    "SKILL.md",
+    "references/project-rule-resolution.md"
+   ]
+  },
+  {
+   "id": "xgent-ai__skills__optimize-agents-md",
+   "repo": "https://github.com/xgent-ai/skills",
+   "path_in_repo": "skills/optimize-agents-md/SKILL.md",
+   "source": "skills.sh 136",
+   "files": [
+    "SKILL.md",
+    "assets/coding-principles.md"
+   ]
+  },
+  {
+   "id": "langmail__factory__review-agents-md",
+   "repo": "https://github.com/langmail/factory",
+   "path_in_repo": "skills/review-agents-md/SKILL.md",
+   "source": "skills.sh 132",
+   "files": [
+    "LICENSE",
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "mattpocock__skills__writing-for-agents",
+   "repo": "https://github.com/mattpocock/skills",
+   "path_in_repo": "skills/productivity/writing-for-agents/SKILL.md",
+   "source": "skills.sh 671.1K (general, covers AGENTS.md)",
+   "files": [
+    "SKILL-MECHANICS.md",
+    "SKILL.md",
+    "agents/openai.yaml"
+   ]
+  },
+  {
+   "id": "mounirdhahri__skills__agentsmd-claudemd-generator",
+   "repo": "https://github.com/mounirdhahri/skills",
+   "path_in_repo": "skills/agentsmd-claudemd-generator/SKILL.md",
+   "source": "web search 25",
+   "files": [
+    "LICENSE",
+    "README.md",
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "dimitrigilbert__ai-skills__agents-md",
+   "repo": "https://github.com/dimitrigilbert/ai-skills",
+   "path_in_repo": "agents-md/SKILL.md",
+   "source": "web search",
+   "files": [
+    "SKILL.md",
+    "references/ANTI_PATTERNS.md",
+    "references/MONOREPO.md",
+    "references/REFACTORING.md",
+    "references/TEMPLATES.md",
+    "references/VERIFICATION.md"
+   ]
+  },
+  {
+   "id": "jkeskikangas__skills__writing-agents-md",
+   "repo": "https://github.com/jkeskikangas/skills",
+   "path_in_repo": "skills/writing-agents-md/SKILL.md",
+   "source": "web search",
+   "files": [
+    "SKILL.md",
+    "agents/openai.yaml",
+    "references/agents-md-rubric.md",
+    "references/detection-reference.md",
+    "references/example-output.md",
+    "references/example-review.md",
+    "references/framework-patterns.md",
+    "references/independent-critic.md",
+    "references/review-prompt.md",
+    "references/schema-changelog.md"
+   ]
+  },
+  {
+   "id": "caidanw__skills__agents-md",
+   "repo": "https://github.com/caidanw/skills",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "web search",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "hexoplon__skills__agents-md-guide",
+   "repo": "https://github.com/hexoplon/skills",
+   "path_in_repo": "skills/agents-md-guide/SKILL.md",
+   "source": "web search",
+   "files": [
+    "CREDITS.md",
+    "SKILL.md",
+    "references/refactoring.md"
+   ]
+  },
+  {
+   "id": "popey__claude-code-skills__agents-md",
+   "repo": "https://github.com/popey/claude-code-skills",
+   "path_in_repo": "skills/agents-md/SKILL.md",
+   "source": "web search (tessl)",
+   "files": [
+    "SKILL.md"
+   ]
+  },
+  {
+   "id": "mryll__skills__agentmd",
+   "repo": "https://github.com/mryll/skills",
+   "path_in_repo": "skills/agentmd/SKILL.md",
+   "source": "web search",
+   "files": [
+    "SKILL.md",
+    "references/paper-findings.md"
+   ]
+  },
+  {
+   "id": "netresearch__agents-skill__agent-rules",
+   "repo": "https://github.com/netresearch/agents-skill",
+   "path_in_repo": "skills/agent-rules/SKILL.md",
+   "source": "renamed from 'agents'",
+   "files": [
+    "AGENTS.md",
+    "SKILL.md",
+    "assets/.markdownlint-cli2.jsonc",
+    "assets/example-workflows/validate-agents.yml",
+    "assets/root-thin.md",
+    "assets/root-verbose.md",
+    "assets/scoped/backend-go.md",
+    "assets/scoped/backend-php.md",
+    "assets/scoped/backend-python.md",
+    "assets/scoped/backend-typescript.md",
+    "assets/scoped/claude-code-skill.md",
+    "assets/scoped/cli.md",
+    "assets/scoped/concourse.md",
+    "assets/scoped/ddev.md",
+    "assets/scoped/docker.md",
+    "assets/scoped/documentation.md",
+    "assets/scoped/examples.md",
+    "assets/scoped/frontend-typescript.md",
+    "assets/scoped/github-actions.md",
+    "assets/scoped/gitlab-ci.md",
+    "assets/scoped/oro-bundle.md",
+    "assets/scoped/oro-project.md",
+    "assets/scoped/python-modern.md",
+    "assets/scoped/resources.md",
+    "assets/scoped/skill-repo.md",
+    "assets/scoped/symfony.md",
+    "assets/scoped/testing.md",
+    "assets/scoped/typo3-docs.md",
+    "assets/scoped/typo3-extension.md",
+    "assets/scoped/typo3-project.md",
+    "assets/scoped/typo3-testing.md",
+    "checkpoints.yaml",
+    "evals/evals.json",
+    "references/ai-contribution-guidelines.md",
+    "references/ai-tool-compatibility.md",
+    "references/directory-coverage.md",
+    "references/examples/coding-agent-cli/AGENTS.md",
+    "references/examples/coding-agent-cli/go.mod",
+    "references/examples/coding-agent-cli/scripts-AGENTS.md",
+    "references/examples/express-api-ts/.env.example"
+   ]
+  },
+  {
+   "id": "narumiruna__skills__write-agents-md",
+   "repo": "https://github.com/narumiruna/skills",
+   "path_in_repo": "skills/write-agents-md/SKILL.md",
+   "source": "renamed from 'writing-agents-md'",
+   "files": [
+    "SKILL.md",
+    "assets/agents.md"
+   ]
+  },
+  {
+   "id": "narumiruna__skills__audit-agent-context",
+   "repo": "https://github.com/narumiruna/skills",
+   "path_in_repo": "skills/audit-agent-context/SKILL.md",
+   "source": "related auditor in same repo",
+   "files": [
+    "SKILL.md"
+   ]
+  }
+ ],
+ "failed": [
+  [
+   "desplega-ai__ai-toolbox__improve-agents-md",
+   "SKILL.md not found (tree truncated=False)"
+  ],
+  [
+   "taiki-kuraishi__skill__kstack-agents-md",
+   "SKILL.md not found (tree truncated=False)"
+  ],
+  [
+   "davidondrej__skills__folder-specific-claude-and-agents-md",
+   "SKILL.md not found (tree truncated=False)"
+  ],
+  [
+   "bsene__skills__writing-a-good-agents-md",
+   "SKILL.md not found (tree truncated=False)"
+  ],
+  [
+   "mguinada__agent-skills__agents-md-creator",
+   "SKILL.md not found (tree truncated=False)"
+  ],
+  [
+   "yarlson__skills__agents-md-gen",
+   "SKILL.md not found (tree truncated=False)"
+  ],
+  [
+   "aleister1102__skills__agents",
+   "tree: gh: Not Found (HTTP 404)"
+  ]
+ ]
+}

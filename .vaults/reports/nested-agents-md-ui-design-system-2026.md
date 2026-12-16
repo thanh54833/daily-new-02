@@ -185,3 +185,21 @@ paths:
 - [Monorepo guidance for coding agents (Flavio Copes)](https://flaviocopes.com/monorepo-guidance-for-agents/)
 - [Steering AI agents in monorepos with AGENTS.md (Datadog, DEV)](https://dev.to/datadog-frontend-dev/steering-ai-agents-in-monorepos-with-agentsmd-13g0)
 - [AGENTS.md monorepos guide (Mintlify)](https://www.mintlify.com/agentsmd/agents.md/guides/monorepos)
+
+## 9. Phụ lục: skill viết AGENTS.md được dùng nhiều (skills.sh, 2026-12-16)
+
+Bảng xếp hạng theo lượt cài, truy vấn "agents.md" trên [skills.sh](https://www.skills.sh/?q=agents.md). Đọc nội dung `SKILL.md` qua raw GitHub hoặc trang skills.sh; chưa cài và chưa chạy thử.
+
+| Hạng | Skill | Lượt cài | Phù hợp với bài toán UI lồng nhau |
+|---|---|---|---|
+| 1 | [github/awesome-copilot → create-agentsmd](https://www.skills.sh/github/awesome-copilot/create-agentsmd) | 13.5K | Sinh AGENTS.md **gốc** theo template (setup, test, style, PR). Chung chung, không xử lý lồng nhau hay design system; template dài hơn mức khuyến nghị. Đây cũng là skill `create-agentsmd` có sẵn trong phiên của bạn (cùng mô tả) |
+| 2 | [getsentry/skills → agents-md](https://www.skills.sh/getsentry/skills/agents-md) | 8.4K | Quy trình kỷ luật: xem repo trước khi viết, dưới 60 dòng (tối đa 100), file lồng chỉ khi thư mục con có lệnh/luật khác, kiểm tra đường dẫn và lệnh có thật |
+| 3-7 | callicrate (1.5K), open-mercato om-create-agents-md (1.4K), adobe ensure-agents-md (1.2K), mblode (1.1K), sentimony maintain-agents-md (949) | nhỏ | Chưa đọc; callicrate nhấn mạnh quy tắc dựa trên bằng chứng, phạm vi theo thư mục |
+| - | [mattpocock/skills → writing-for-agents](https://www.skills.sh/mattpocock/skills/writing-for-agents) | 671.1K | Không riêng AGENTS.md: cách viết mọi tài liệu cho agent (skill, AGENTS.md/CLAUDE.md). Gồm "context pointer" (cách viết dòng trỏ tới tài liệu để agent mở đúng lúc), phân tầng thông tin, tiêu chí hoàn thành kiểm được |
+
+Lưu ý khi dùng:
+- Số lượt cài là chỉ báo phổ biến, không phải chất lượng. Không skill nào ở trên biết Impeccable hay design system của bạn.
+- "File gần nhất thắng" trong skill Sentry đúng theo spec agents.md, nhưng Claude Code nạp cộng dồn; giữ file con chỉ bổ sung.
+- Đọc toàn bộ SKILL.md trước khi cài. skills.sh có trang [Audits](https://www.skills.sh/audits); chưa kiểm tra.
+
+Đề xuất ghép: `create-agentsmd` hoặc `getsentry/agents-md` để dựng khung và kiểm chứng đường dẫn/lệnh; `writing-for-agents` để viết dòng trỏ tới DESIGN.md, surfaces, packages/ui; phần luật thiết kế dùng template ở mục 4.
