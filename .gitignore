@@ -14,3 +14,10 @@ apps/web/blob-report/
 apps/web/playwright/.cache/
 
 .playwright-mcp/
+
+# coverage
+.coverage
+htmlcov/
+apps/web/playwright-report/
+__pycache__/
+*.pyc

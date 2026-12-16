@@ -12,7 +12,7 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 | `DESIGN.md` | Impeccable: token màu/typography và luật thiết kế |
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Spec và plan từng feature. Hiện trạng leaderboard: `docs/superpowers/specs/2026-12-16-leaderboard-hub-as-built.md` |
 | `.vaults/reports/` | Báo cáo best practice làm cơ sở cho quy ước; workflow agent: `.vaults/reports/agent-workflow-current-stack-2026.md` |
-| `.github/workflows/` | `ci.yml` (chạy đúng các lệnh của `make verify`), `zizmor.yml` (lint workflow); `.github/dependabot.yml` |
+| `.github/workflows/` | `ci.yml` (chạy đúng các lệnh của `make verify`), `zizmor.yml` (lint workflow) và các workflow khác; `.github/dependabot.yml`. Danh sách, secret và cách sửa: `.github/AGENTS.md` |
 | `Makefile` | `make dev`, `make verify`, `make kills`, `make pc` (= `git add -A` + commit + push) |
 
 ## Commands
@@ -20,6 +20,8 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 - API (trong `apps/api`): `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`.
 - Web (trong `apps/web`): `npm run lint`, `npm test`, `npm run build`, `npm run design:check` (quét regex, mức tối thiểu, không thay screenshot).
 - Báo xong chỉ khi lệnh verify của app đã sửa chạy xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
+- Docker: `docker compose up --build` chạy API (5080) và web (8080); CI kiểm bằng workflow `test-docker-compose`. Dev hằng ngày vẫn dùng `make dev`.
+- Hook pre-commit (ruff, oxlint, typos, kiểm file): `uvx prek run --all-files`; CI chạy workflow `pre-commit`.
 - Design check đầy đủ khi dev server chạy: `npx impeccable detect http://localhost:5173`.
 - `make dev` chạy API (cổng 5080) + web (5173, Vite proxy tới API); đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`. `make kills` dừng tiến trình trên các cổng dev.
 - Python ghim ở `apps/api/.python-version`, Node ở `apps/web/.nvmrc`; CI đọc đúng hai file này.

@@ -1,0 +1,28 @@
+name: Issue Manager
+
+on:
+  schedule:
+    - cron: "21 17 * * *"
+  issue_comment:
+    types: [created]
+  issues:
+    types: [labeled]
+  # pull_request_target chỉ để đọc nhãn; không checkout code PR.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- chỉ xử lý nhãn, không checkout code PR
+    types: [labeled]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  issue-manager:
+    if: github.repository_owner == 'thanh54833'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: tiangolo/issue-manager@dc846170c36eb62fb434b3d943b36399fe240fb5 # 0.8.1
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
