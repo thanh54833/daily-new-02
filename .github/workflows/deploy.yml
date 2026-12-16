@@ -65,14 +65,17 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        # Dùng REST API (JSON ổn định) thay vì parse output của wrangler: tìm D1 theo tên, chưa có thì tạo.
         run: |
-          uv sync --locked
-          uv run pywrangler d1 info daily-new --json > "$RUNNER_TEMP/d1.json" 2>/dev/null || uv run pywrangler d1 create daily-new
-          uv run pywrangler d1 info daily-new --json > "$RUNNER_TEMP/d1.json"
-          id=$(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d.get('uuid') or d.get('id') or '')" "$RUNNER_TEMP/d1.json")
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          id=$(curl -fsS -H "$auth" "$api?name=daily-new" | python3 -c "import json,sys; r=[d for d in json.load(sys.stdin)['result'] if d['name']=='daily-new']; print(r[0]['uuid'] if r else '')")
+          if [ -z "$id" ]; then
+            id=$(curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' -d '{"name":"daily-new"}' "$api" | python3 -c "import json,sys; print(json.load(sys.stdin)['result']['uuid'])")
+          fi
           test -n "$id"
           sed -i "s/\"database_name\": \"daily-new\"/\"database_name\": \"daily-new\", \"database_id\": \"$id\"/" wrangler.jsonc
-          grep -c database_id wrangler.jsonc
+          test "$(grep -c database_id wrangler.jsonc)" = 1
       - name: Migration D1 (remote)
         working-directory: ${{ runner.temp }}/stage/api
         env:
