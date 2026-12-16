@@ -20,6 +20,7 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 - API (trong `apps/api`): `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`.
 - Web (trong `apps/web`): `npm run lint`, `npm test`, `npm run build`, `npm run design:check` (quét regex, mức tối thiểu, không thay screenshot).
 - Báo xong chỉ khi lệnh verify của app đã sửa chạy xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
+- Hook pre-commit (ruff, oxlint, typos, kiểm file): `uvx prek run --all-files`; CI chạy workflow `pre-commit`.
 - Design check đầy đủ khi dev server chạy: `npx impeccable detect http://localhost:5173`.
 - `make dev` chạy API (cổng 5080) + web (5173, Vite proxy tới API); đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`. `make kills` dừng tiến trình trên các cổng dev.
 - Python ghim ở `apps/api/.python-version`, Node ở `apps/web/.nvmrc`; CI đọc đúng hai file này.

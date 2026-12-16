@@ -1,0 +1,39 @@
+# Chạy bằng prek (tương thích pre-commit): `uvx prek run --all-files`.
+exclude: ^(\.vaults/|\.claude/|docs/superpowers/|apps/api/tests/fixtures/|apps/web/public/|apps/api/uv\.lock|apps/web/package-lock\.json)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
+    hooks:
+      - id: check-added-large-files
+      - id: check-toml
+      - id: check-yaml
+        args: [--unsafe]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: https://github.com/crate-ci/typos
+    rev: 276087d9a4f06398b3e04825487805e2d7375888 # frozen: v1.52.2
+    hooks:
+      - id: typos
+        args: [--force-exclude]
+  - repo: local
+    hooks:
+      - id: local-web-lint
+        name: web lint (oxlint)
+        entry: npm --prefix apps/web run lint
+        pass_filenames: false
+        language: system
+        files: ^apps/web/
+      - id: local-ruff-check
+        name: ruff check
+        entry: uv run --project apps/api ruff check --force-exclude --fix --exit-non-zero-on-fix
+        require_serial: true
+        language: system
+        types: [python]
+        files: ^apps/api/
+      - id: local-ruff-format
+        name: ruff format
+        entry: uv run --project apps/api ruff format --force-exclude
+        require_serial: true
+        language: system
+        types: [python]
+        files: ^apps/api/
