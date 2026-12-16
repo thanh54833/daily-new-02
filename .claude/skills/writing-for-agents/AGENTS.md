@@ -15,7 +15,7 @@ Học từ `init-deep` (discovery song song, ma trận điểm vị trí), `crea
 - `templates/` (`root.md`, `api.md`, `web.md`, `testing.md`) — một template cho mỗi nút (root, API/backend, app FE + `packages/ui` + `packages/tokens`, testing). Template lệch SKILL.md thì sửa cùng commit.
 - `references/native.md` — giai đoạn Superpowers và tình huống Impeccable → chỗ nối trong repo. Tên lệnh Impeccable lấy từ `command-metadata.json` của skill `impeccable`.
 - `references/config.md` — checklist config đi kèm (shim, hook, rules, một cổng verify, CI, ghim toolchain) và mẫu hook format.
-- `references/rubric.md` — bảng điểm cơ học và 12 mục judgment. Trọng số phải khớp `scripts/score_agents.py`.
+- `references/rubric.md` — bảng điểm cơ học và 15 mục judgment. Trọng số phải khớp `scripts/score_agents.py`.
 - `references/interop.md` — cách Claude Code nạp `AGENTS.md`/`CLAUDE.md`, lấy từ docs chính thức; kiểm lại khi Claude Code đổi.
 - `scripts/score_agents.py` — stdlib, chỉ đọc, `--json`, `--candidates`, `--min`. Exit 0/1/2.
 - `evals/evals.json`, `evals/triggers.json` — case kiểm hành vi và trigger.

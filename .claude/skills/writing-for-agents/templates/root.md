@@ -1,6 +1,6 @@
 # Template: root `AGENTS.md`
 
-Điền từ bằng chứng của repo; xóa dòng và cả mục (heading) không áp dụng; không để placeholder trong file cuối. Root ≤150 dòng. Chi tiết theo app nằm ở file lồng (`api.md`, `web.md`), testing ở `testing.md`.
+Ghi chú trong ngoặc `(chỉ khi ...)` là điều kiện cho bạn, bỏ khỏi file cuối cùng với cả dòng nếu không áp dụng. Giai đoạn Superpowers và lệnh Impeccable đầy đủ ở `references/native.md` của skill (file này không có trong repo đích, đừng trỏ tới nó). Điền từ bằng chứng của repo; xóa dòng và cả mục (heading) không áp dụng; không để placeholder trong file cuối. Root ≤150 dòng. Chi tiết theo app nằm ở file lồng (`api.md`, `web.md`), testing ở `testing.md`.
 
 ```markdown
 # <repo name>
@@ -19,14 +19,14 @@
 | `.github/workflows/` | CI; chạy đúng lệnh của mục Commands |
 
 ## Commands
-- **Verify trước khi báo xong:** `<lệnh gộp, vd make verify>` (khớp CI). Từng app: `<lệnh>`.
+- **Verify trước khi báo xong:** `<lệnh gộp, vd make verify>` (khớp CI). Từng app (chạy từ root): `<lệnh>`; lệnh theo cwd của app ở file lồng.
 - Chạy dev: `<lệnh>` (cổng, env cần có).
 - Chạy một test: `<lệnh API>`; `<lệnh web>`.
 - Lệnh trong config chỉ là placeholder (`echo ok`, `exit 0`) thì không ghi là verify; ghi vào Gotchas rằng chưa có cổng verify thật.
 - Báo xong chỉ khi lệnh verify xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
 
 ## Workflow
-<Khi team dùng Superpowers: chuỗi giai đoạn + nơi lưu spec/plan; nội dung đầy đủ ở `native.md`.>
+<Khi team dùng Superpowers: chuỗi giai đoạn + nơi lưu spec/plan. Bỏ cả mục nếu không dùng.>
 - Việc nhiều bước: vào plan mode trước khi code.
 - Review bằng agent không thấy cuộc trò chuyện; không tự duyệt diff của chính mình.
 

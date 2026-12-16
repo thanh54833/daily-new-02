@@ -34,6 +34,7 @@ Luật thiết kế ở `DESIGN.md`; file này chỉ nói cách enforce.
 
 ## Thêm component
 - File ở `src/components/`, test cạnh bên, story, export ở `src/index.ts`; variant bằng `cva`; chỉ class ánh xạ tới token.
+- Story và test phủ đủ state áp dụng được (loading, empty, error, disabled) và thao tác bàn phím.
 
 ## Done khi
 - `<test cmd>` xanh và `npx impeccable detect packages/ui` sạch.
@@ -46,6 +47,7 @@ Luật thiết kế ở `DESIGN.md`; file này chỉ nói cách enforce.
 
 - `<tokens.json>` (<định dạng>) là nguồn; không sửa file sinh ra.
 - Đặt tên theo vai trò (`color.action.primary`), không theo giá trị.
+- Thêm token: thêm vào nguồn rồi build lại; component chỉ dùng token, không giá trị thô.
 - Đổi token → `/impeccable document` làm mới `DESIGN.md`, rồi `npx impeccable detect`.
 - <Gotcha từ bằng chứng, vd script `build` trỏ file chưa có.>
 ```

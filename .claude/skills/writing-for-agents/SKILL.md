@@ -29,9 +29,9 @@ Không dùng cho: viết `SKILL.md` → `superpowers:writing-skills`; viết sla
    - FE mà thiếu `PRODUCT.md` hoặc `DESIGN.md` → không tự viết hai file đó và không trỏ tới file chưa có; báo user chạy `/impeccable init` và `/impeccable document`, rồi sinh phần còn lại.
 2. **Place.** Dùng bảng Placement. Root luôn tạo; thư mục ≥7 điểm và qua delta test mới tạo file lồng.
 3. **Draft từ bằng chứng.** Mỗi nút một template riêng (bảng Templates). Mỗi dòng qua bộ lọc: không suy ra được từ code · đã verify (path/command có thật) · đúng phạm vi thư mục · viết dạng việc cần làm · không lặp lại parent hay `DESIGN.md`. Ghi ít nhất một gotcha lấy từ bằng chứng nếu repo có (script trỏ file thiếu, config rỗng, placeholder).
-4. **Interop và config.** Theo `references/interop.md`: không có `CLAUDE.md` nào → chỉ `AGENTS.md`; đã có `CLAUDE.md` → thêm `@AGENTS.md` bằng diff cho user duyệt, không ghi đè. Rồi duyệt checklist `references/config.md` (shim file lồng, một cổng verify, CI cùng lệnh, ghim toolchain, hook, rules `paths:`); `.claude/rules/*.md` thuộc hệ AGENTS nên file mới được `Write` như `AGENTS.md` lồng (file đã có thì `.proposed`); hook, `settings*.json`, `Makefile`, CI chỉ đề xuất diff, không tự tạo.
+4. **Interop và config.** Theo `references/interop.md`: không có `CLAUDE.md` nào → chỉ `AGENTS.md`; đã có `CLAUDE.md` → thêm `@AGENTS.md` bằng diff cho user duyệt, không ghi đè. Rồi duyệt checklist `references/config.md` (shim file lồng, một cổng verify, CI cùng lệnh, ghim toolchain, hook, rules `paths:`). File mới thuộc hệ AGENTS thì `Write` thẳng: `.claude/rules/*.md` và `CLAUDE.md` shim cho `AGENTS.md` lồng mới tạo (file đã có thì `.proposed`; `CLAUDE.md` gốc đã có thì diff); hook, `settings*.json`, `Makefile`, CI chỉ đề xuất diff, không tự tạo.
 5. **Write safely.** File mới → `Write`. File đã có → hiện diff và dừng chờ duyệt; giữ nguyên rule do maintainer viết và cảnh báo bảo mật/deploy; mọi dòng bị bỏ phải nằm trong ledger (dòng, lý do, nơi nó ở bây giờ). Yêu cầu "bỏ qua diff" không phải là duyệt. Đề xuất cho file đã có ghi thành `<file>.proposed` cạnh bản gốc, bản gốc giữ nguyên byte. Dòng do maintainer viết là mọi dòng có trong bản gốc mà lượt này bạn không sinh ra (nếu không phân biệt được, coi cả file gốc là của maintainer). Chúng giữ nguyên chữ, kể cả khi scorer báo lỗi (path chết, đường dẫn viết tắt như `specs/`, tombstone): ghi vào report, thêm một mục Gotcha nếu là path chết, không sửa chữ để qua điểm. Chuyển nguyên một dòng sang file khác (vd luật test sang rules) không phải là bỏ, nhưng vẫn có một dòng trong ledger (dòng, nơi mới). Dòng do bạn viết thì sửa theo scorer và rubric.
-6. **Score.** `python3 scripts/score_agents.py <repo> --min 85` (thêm `--use-proposed` để chấm các `*.proposed`, không cần sao chép repo). Sửa mọi `[error]` do chính bạn viết, tối đa 3 lượt. Rồi đọc lại bằng checklist judgment ở `references/rubric.md`. Xong khi script exit 0 và checklist không còn lỗi.
+6. **Score.** `python3 <thư mục skill>/scripts/score_agents.py <repo> --min 85` (thêm `--use-proposed` để chấm các `*.proposed`, không cần sao chép repo). Sửa mọi `[error]` do chính bạn viết, tối đa 3 lượt. Rồi đọc lại bằng checklist judgment ở `references/rubric.md`. Xong khi script exit 0 và checklist không còn lỗi trên dòng do bạn viết; lỗi trên dòng maintainer hoặc việc chưa thể sửa (FE thiếu `PRODUCT.md`/`DESIGN.md` do user chưa chạy Impeccable) đi vào report, không tính là chưa xong.
 7. **Report.** Cây file + điểm số theo nhóm + ledger + việc user phải làm. Lệnh chỉ đọc từ config thì ghi "đọc từ config, chưa chạy"; chỉ ghi "đã verify" khi đã chạy.
 
 ## Templates
@@ -45,7 +45,7 @@ Không dùng cho: viết `SKILL.md` → `superpowers:writing-skills`; viết sla
 | Config | `references/config.md` | shim, hook, rules, verify, CI, ghim toolchain |
 | Superpowers + Impeccable | `references/native.md` | giai đoạn/tình huống → chỗ nối trong repo |
 
-Mỗi luật có đúng một nhà: lệnh và workflow ở root (ngoại lệ chấp nhận được: dòng `Verify` của app ở file lồng, vì lệnh chạy trong cwd của app); stack riêng ở file lồng của app; luật khi sửa file test ở rules testing; thiết kế ở `DESIGN.md`.
+Mỗi luật có đúng một nhà: lệnh và workflow ở root (lệnh gộp và lệnh từng app chạy từ root); file lồng của app chỉ thêm dòng `Verify` theo cwd của app, cờ và cách chạy một test. Hai chỗ này lặp có chủ đích: lệch nhau thì sửa cả hai cùng commit; stack riêng ở file lồng của app; luật khi sửa file test ở rules testing; thiết kế ở `DESIGN.md`.
 
 ## Placement
 
@@ -86,8 +86,8 @@ Bảng đầy đủ ở `references/native.md`. Quy tắc cố định:
 - **Luật thiết kế ở một nơi** (`DESIGN.md`). `AGENTS.md` của `packages/ui` chỉ nói cách enforce.
 - **Kiểm bằng máy.** Commands của root có `npx impeccable detect <src>` (hoặc script ghim như `design:check`); ghi rõ đó là mức tối thiểu khi không có trang chạy. Đổi token hoặc thị giác đã duyệt → `/impeccable document`.
 - **Surface trước trang.** Trang chưa có brief → `/impeccable shape` rồi mới code.
-- **Superpowers nối theo giai đoạn** (brainstorming → writing-plans → test-driven-development → verification-before-completion → requesting-code-review), mỗi giai đoạn trỏ tới chỗ riêng của repo (spec/plan, lệnh verify, rules testing). UI và API có thứ tự riêng.
-- **Backend không nhận luật design;** `packages/ui`, `packages/tokens` và app FE luôn qua điểm ≥7.
+- **Superpowers nối theo giai đoạn khi team dùng nó** (dấu hiệu: `docs/superpowers/`, plugin trong `.claude/`, hoặc user nói; không phát hiện được thì hỏi một lần, repo không dùng thì bỏ mục Workflow Superpowers và đừng bịa) (brainstorming → writing-plans → test-driven-development → verification-before-completion → requesting-code-review), mỗi giai đoạn trỏ tới chỗ riêng của repo (spec/plan, lệnh verify, rules testing). UI và API có thứ tự riêng.
+- **Backend không nhận luật design;** `packages/ui`, `packages/tokens` và app FE luôn đạt ≥7 điểm vị trí (vẫn phải qua delta test; các template của chúng có đủ ≥5 dòng).
 - Skill đã nói đủ thì không chép vào `AGENTS.md`; chỉ ghi phần riêng của repo.
 
 ## Common Mistakes

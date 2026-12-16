@@ -343,11 +343,14 @@ def main():
                 fn -= 1.5; F.append(("error", "AGENTS.md", 0, f"root does not point to {f}"))
         if os.path.isdir(os.path.join(root, ".impeccable", "surfaces")) and ".impeccable/surfaces" not in rootf:
             fn -= 1.5; F.append(("warn", "AGENTS.md", 0, "root does not point to .impeccable/surfaces"))
-        if not re.search(r"impeccable\s+detect", rootf):
+        detect_scripts = {n for p in pkgs.values() for n, v in (p.get("scripts") or {}).items() if "impeccable detect" in str(v)}
+        detect_ok = re.search(r"impeccable\s+detect", rootf) or any(re.search(r"(?<![\w:-])" + re.escape(n) + r"(?![\w:-])", rootf) for n in detect_scripts)
+        if not detect_ok:
             fn -= 1.5; F.append(("warn", "AGENTS.md", 0, "root lacks the `npx impeccable detect` check command"))
         if not re.search(r"/?impeccable\s+(document|init)", rootf):
             fn -= 1; F.append(("warn", "AGENTS.md", 0, "root does not say how DESIGN.md is refreshed (`/impeccable document`)"))
-        if not re.search(r"\btdd\b|test[- ]first|failing test|superpowers", rootf, re.I):
+        uses_sp = os.path.isdir(os.path.join(root, "docs", "superpowers")) or re.search(r"superpowers", rootf, re.I)
+        if uses_sp and not re.search(r"\btdd\b|test[- ]first|failing test|superpowers|test-driven", rootf, re.I):
             fn -= 1; F.append(("warn", "AGENTS.md", 0, "root does not state the test-first / Superpowers workflow"))
         if not re.search(r"typecheck|lint|test", rootf, re.I):
             fn -= 1.5; F.append(("warn", "AGENTS.md", 0, "root lists no verification commands"))

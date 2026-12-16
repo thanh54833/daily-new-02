@@ -11,7 +11,9 @@
 | `placement` | 20 | Root có; file lồng ≥7 điểm, ≥5 dòng nội dung (không tính heading), có trong map của root; thư mục ≥7 điểm mà chưa có file bị trừ |
 | `writing` | 20 | Không placeholder, không cụm chung chung, tỉ lệ lệnh cấm ≤35%, không lặp parent, không chép `DESIGN.md`/`PRODUCT.md` nguyên dòng |
 | `interop` | 10 | Có `CLAUDE.md` thì root import `@AGENTS.md`; file lồng có shim |
-| `fe_native` | 10 | Chỉ khi là repo FE: trỏ `PRODUCT.md`/`DESIGN.md`/surfaces, có `npx impeccable detect`, có `/impeccable document`, nêu test-first, có lệnh verify |
+| `fe_native` | 10 | Chỉ khi là repo FE: trỏ `PRODUCT.md`/`DESIGN.md`/surfaces, có `npx impeccable detect` hoặc script ghim chạy `impeccable detect` (vd `design:check`), có `/impeccable document`, có lệnh verify; nêu test-first/Superpowers **chỉ khi** repo có `docs/superpowers/` hoặc root nhắc Superpowers |
+
+Thiếu `PRODUCT.md`/`DESIGN.md` báo `[error]` nhưng skill không tự viết hai file này nên không sửa được: ghi vào report là việc user phải làm (`/impeccable init`, `/impeccable document`).
 
 Repo không phải FE: bỏ nhóm `fe_native`, điểm tính lại trên 90 và quy về 100. Hạng: ≥85 đạt; 70–84 cần sửa; <70 làm lại.
 
@@ -43,5 +45,7 @@ Script không bắt được nên phải đọc từng file:
 13. **Một nhà.** Mỗi luật xuất hiện đúng một lần theo bảng Templates: lệnh/workflow ở root, stack ở file lồng, luật sửa file test ở rules testing. Luật testing lặp ở root và file lồng → giữ một chỗ.
 14. **Config.** Đã duyệt `references/config.md`; mục thiếu được đề xuất hoặc ghi "không áp dụng", không tự tạo; mục đã chạy ghi kèm lệnh.
 15. **Nối native.** Superpowers/Impeccable chỉ ghi phần riêng của repo (đường dẫn, lệnh, nhánh), không chép lại nội dung skill.
+
+Lỗi trên dòng do maintainer viết (mục 8 tombstone, đường dẫn viết tắt...) không sửa chữ: ghi vào report. "Không còn lỗi" nghĩa là không còn lỗi trên dòng do bạn viết.
 
 Một lỗi = một dòng cần sửa. Sửa xong chạy lại cả script lẫn checklist; tối đa 3 lượt, vẫn còn lỗi cần quyết định chính sách → STOP và hỏi user.
