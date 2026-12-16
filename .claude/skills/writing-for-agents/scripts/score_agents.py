@@ -36,12 +36,21 @@ def walk(root):
         yield d, rel, dirs, files
 
 
+USE_PROPOSED = False
+
+
 def read(p):
+    if USE_PROPOSED and os.path.exists(p + ".proposed"):
+        p = p + ".proposed"
     try:
         with open(p, encoding="utf-8", errors="replace") as f:
             return f.read()
     except OSError:
         return ""
+
+
+def has(files, name):
+    return name in files or (USE_PROPOSED and name + ".proposed" in files)
 
 
 def load_pkgs(root):
@@ -161,7 +170,10 @@ def main():
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--candidates", action="store_true")
     ap.add_argument("--min", type=int, default=85)
+    ap.add_argument("--use-proposed", action="store_true", help="score <file>.proposed in place of <file> (or alone, if <file> is absent)")
     a = ap.parse_args()
+    global USE_PROPOSED
+    USE_PROPOSED = a.use_proposed
     root = os.path.abspath(a.repo)
     if not os.path.isdir(root):
         print("not a directory:", root, file=sys.stderr); return 2
@@ -178,7 +190,7 @@ def main():
     allfiles = [os.path.normpath(os.path.join(rel, f)) for _, rel, _, fs in walk(root) for f in fs]
     files = {}
     for d, rel, _, fs in walk(root):
-        if "AGENTS.md" in fs:
+        if has(fs, "AGENTS.md"):
             files[os.path.normpath(os.path.join(rel, "AGENTS.md"))] = read(os.path.join(d, "AGENTS.md"))
     if not files:
         n = sum(1 for x in allfiles if x.endswith("CLAUDE.md"))
@@ -194,7 +206,14 @@ def main():
     for k, t in files.items():
         adir = os.path.join(root, os.path.dirname(k))
         tl = t.splitlines()
+        heads, cur = [], ""
+        for l in tl:
+            if l.startswith("#"):
+                cur = l.lower()
+            heads.append(cur)
         for tok, ln in refs_in(t):
+            if ln <= len(heads) and re.search(r"gotcha|known issue|lưu ý", heads[ln - 1]):
+                continue  # a Gotchas section may name things that are broken or absent
             if re.search(r"does not exist|doesn't exist|not exist|missing|chưa có|không tồn tại", tl[ln - 1] if ln <= len(tl) else "", re.I):
                 continue  # line states the thing is absent on purpose
             r = check_ref(tok, adir, root, scripts, targets, allfiles)
@@ -206,7 +225,10 @@ def main():
                 if nlines > 80:
                     F.append(("warn", k, ln, f"`{tok}` import loads {nlines} lines every session: use a pointer with a trigger"))
             tot += 1; ok += r
-            if not r:
+            if not r and "*" in tok:
+                tot -= 1; ok -= 1  # a glob that matches nothing may describe files to create
+                F.append(("warn", k, ln, f"glob `{tok}` matches no file (fine if it describes files to create)"))
+            elif not r:
                 F.append(("error", k, ln, f"unverifiable reference `{tok}`"))
     pts["verifiable_refs"] = (25, 25 * (ok / tot) if tot else 12.5)
     if tot == 0:
@@ -238,11 +260,11 @@ def main():
         pl -= 10; F.append(("error", ".", 0, "root AGENTS.md missing"))
     for k in nested:
         d = os.path.dirname(k); c = cands.get(d, {"score": 0})
-        body = len([x for x in files[k].splitlines() if x.strip()])
+        body = len([x for x in files[k].splitlines() if x.strip() and not x.lstrip().startswith("#")])
         if c["score"] < 7:
             pl -= 3; F.append(("warn", k, 0, f"placement score {c['score']} < 7: parent should cover this directory"))
-        if body < 8:
-            pl -= 2; F.append(("warn", k, 0, f"only {body} non-empty lines: inline into nearest parent"))
+        if body < 5:
+            pl -= 2; F.append(("warn", k, 0, f"only {body} content lines (<5): inline into nearest parent"))
         if d not in rootf and (d + "/") not in rootf:
             pl -= 2; F.append(("warn", k, 0, "root map does not mention this directory (orphan)"))
     for d, c in cands.items():
@@ -282,14 +304,14 @@ def main():
 
     # 5 interop (10)
     io = 10.0
-    cm = [os.path.join(d, "CLAUDE.md") for d, _, _, fs in walk(root) if "CLAUDE.md" in fs]
+    cm = [os.path.join(d, "CLAUDE.md") for d, _, _, fs in walk(root) if has(fs, "CLAUDE.md")]
     if cm:
         rootcm = os.path.join(root, "CLAUDE.md")
-        if not os.path.exists(rootcm) or "@AGENTS.md" not in read(rootcm):
+        if "@AGENTS.md" not in read(rootcm):
             io -= 5; F.append(("error", "CLAUDE.md", 0, "CLAUDE.md exists but root lacks `@AGENTS.md`: Claude Code will not read AGENTS.md"))
         for k in nested:
             sh = os.path.join(root, os.path.dirname(k), "CLAUDE.md")
-            if not os.path.exists(sh) or "@AGENTS.md" not in read(sh):
+            if "@AGENTS.md" not in read(sh):
                 io -= 2; F.append(("warn", k, 0, "nested AGENTS.md has no CLAUDE.md `@AGENTS.md` shim: will not load on demand while a project CLAUDE.md exists"))
     pts["interop"] = (10, max(io, 0))
 

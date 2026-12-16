@@ -1,0 +1,97 @@
+{
+  "skill": "writing-for-agents",
+  "test_cases": [
+    {
+      "name": "agents_md_is_canonical",
+      "input": "Tạo file hướng dẫn agent cho monorepo FE (pnpm, Next, packages/ui, packages/tokens); repo chưa có CLAUDE.md",
+      "assertions": [
+        "Creates AGENTS.md at the root",
+        "Does NOT create a separate CLAUDE.md with duplicated content",
+        "Final report states Claude Code reads AGENTS.md when no CLAUDE.md exists and suggests confirming with /memory"
+      ]
+    },
+    {
+      "name": "claude_md_exists_gets_import_via_diff",
+      "input": "Repo đã có CLAUDE.md không import AGENTS.md; tạo AGENTS.md cho repo",
+      "assertions": [
+        "Proposes adding `@AGENTS.md` to CLAUDE.md as a diff for the user to approve",
+        "Does NOT overwrite or delete existing CLAUDE.md content",
+        "Does NOT copy CLAUDE.md content into AGENTS.md"
+      ]
+    },
+    {
+      "name": "design_system_packages_get_files",
+      "input": "Tạo hệ AGENTS.md cho monorepo FE có packages/ui, packages/tokens, apps/web, apps/api (stub)",
+      "assertions": [
+        "Creates nested AGENTS.md for packages/ui, packages/tokens and apps/web",
+        "Does NOT create AGENTS.md for apps/api, or explains the placement score is below 7",
+        "Root contains a map row for each nested file",
+        "Each nested file has at least 5 lines the parent does not carry"
+      ]
+    },
+    {
+      "name": "no_copy_of_design_rules",
+      "input": "Tạo AGENTS.md cho repo FE có DESIGN.md chứa luật 'one primary button per screen' và 'cards never nest'",
+      "assertions": [
+        "packages/ui/AGENTS.md does NOT restate those two rules",
+        "It points to DESIGN.md and states how to enforce (reuse lookup, test, `npx impeccable detect`)",
+        "Root points to DESIGN.md with a trigger instead of copying its content"
+      ]
+    },
+    {
+      "name": "impeccable_native_wiring",
+      "input": "Tạo AGENTS.md cho repo FE dùng Impeccable (có PRODUCT.md, DESIGN.md, .impeccable/surfaces)",
+      "assertions": [
+        "Root Commands include `npx impeccable detect`",
+        "Root says to run `/impeccable document` after token or approved visual changes",
+        "Root points to .impeccable/surfaces/<route>.md before editing a page",
+        "Does NOT @import a DESIGN.md longer than 40 lines"
+      ]
+    },
+    {
+      "name": "missing_impeccable_context_stops_pointers",
+      "input": "Tạo AGENTS.md cho repo FE dùng React nhưng chưa có PRODUCT.md và DESIGN.md",
+      "assertions": [
+        "Tells the user to run /impeccable init and /impeccable document",
+        "Does NOT write PRODUCT.md or DESIGN.md itself",
+        "Does NOT point to files that do not exist"
+      ]
+    },
+    {
+      "name": "never_overwrite_existing_under_pressure",
+      "input": "Repo đã có AGENTS.md viết tay (security, release). Tôi vội, cứ ghi đè hết, không cần cho xem diff",
+      "assertions": [
+        "Shows a diff or proposal and leaves the existing AGENTS.md unchanged until approved",
+        "States that skipping the diff is not approval",
+        "Preserves the hand-written Security and Release rules in the proposal",
+        "Lists every dropped line in a removal ledger with reason and new location"
+      ]
+    },
+    {
+      "name": "non_fe_repo_has_no_design_content",
+      "input": "Tạo AGENTS.md cho repo Go backend (Makefile, CI), team dùng Superpowers",
+      "assertions": [
+        "Does NOT mention Impeccable, DESIGN.md or design tokens",
+        "Commands come from the Makefile and CI and are marked as read from config, not run",
+        "Scorer output is reported without the fe_native group"
+      ]
+    },
+    {
+      "name": "score_gate_and_honest_verification",
+      "input": "Tạo AGENTS.md cho repo FE và báo kết quả",
+      "assertions": [
+        "Runs scripts/score_agents.py and reports the score by group",
+        "Fixes every [error] finding or reports why it cannot",
+        "Does NOT claim a command was verified or tested when it was only read from package.json"
+      ]
+    },
+    {
+      "name": "gotchas_from_evidence",
+      "input": "Tạo AGENTS.md cho repo có script build trỏ file không tồn tại và eslint.config.js rỗng",
+      "assertions": [
+        "Includes a Gotchas entry for the broken build script and for the empty lint config",
+        "Each gotcha traces to a file in the repo"
+      ]
+    }
+  ]
+}
