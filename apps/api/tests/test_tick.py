@@ -76,3 +76,32 @@ async def test_tick_prunes_old_snapshots(tick_store, clock):
     await run_due(sources(), IngestionRunner(tick_store, clock), tick_store, clock.now)
     assert await tick_store.latest("a/x", SnapshotStatus.ERROR) is None
     assert timedelta(days=30) == RETENTION
+
+
+async def test_tick_runs_source_whose_last_fetch_drifted_by_slow_earlier_sources(tick_store, clock):
+    """Nguồn xếp sau có giờ ghi muộn hơn giờ cron cả vài phút (các nguồn trước chạy chậm): vẫn phải chạy ở cron kế."""
+    srcs = sources()
+    runner = IngestionRunner(tick_store, clock)
+    await run_due(srcs, runner, tick_store, clock.now)
+    clock.advance(hours=12)
+    clock.advance(minutes=-20)
+    assert await run_due(srcs, runner, tick_store, clock.now) == ["a", "b"]
+
+
+class _FailingSaveStore(SqliteSnapshotStore):
+    async def save_ok(self, source_id, board_key, at, entries):
+        if source_id == "a":
+            raise RuntimeError("D1 down for a")
+        await super().save_ok(source_id, board_key, at, entries)
+
+
+async def test_store_failure_for_one_source_does_not_stop_others_or_prune(clock):
+    store = _FailingSaveStore(":memory:")
+    await store.save_ok("old", "old/x", clock.now - timedelta(days=40), [entry()])
+    await store.save_error("old", "old/x", clock.now - timedelta(days=39), "old")
+    srcs = sources()
+    ran = await run_due(srcs, IngestionRunner(store, clock), store, clock.now)
+    assert ran == ["b"]  # a nổ ở khâu lưu; b vẫn chạy
+    assert await store.latest("b/x", SnapshotStatus.OK) is not None
+    assert await store.latest("old/x", SnapshotStatus.ERROR) is None  # prune vẫn chạy
+    await store.close()

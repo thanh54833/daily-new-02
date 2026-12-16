@@ -55,7 +55,7 @@ class SqliteSnapshotStore:
                 (source_id, board_key, _to_ms(at), SnapshotStatus.ERROR, error[:MAX_ERROR_LENGTH]),
             )
 
-    async def latest(self, board_key: str, status: SnapshotStatus) -> StoredSnapshot | None:
+    async def latest(self, board_key: str, status: SnapshotStatus, entry_limit: int | None = None) -> StoredSnapshot | None:
         with self._lock:
             row = self._db.execute(
                 "SELECT id, source_id, board_key, fetched_at, status, error FROM snapshots "
@@ -64,10 +64,14 @@ class SqliteSnapshotStore:
             ).fetchone()
             if row is None:
                 return None
-            entries = self._db.execute(
-                "SELECT rank, name, value, unit, extra_json FROM entries WHERE snapshot_id=? ORDER BY rank, id",
-                (row[0],),
-            ).fetchall()
+            entries = (
+                self._db.execute(
+                    "SELECT rank, name, value, unit, extra_json FROM entries WHERE snapshot_id=? ORDER BY rank, id LIMIT ?",
+                    (row[0], -1 if entry_limit is None else entry_limit),
+                ).fetchall()
+                if status == SnapshotStatus.OK
+                else []
+            )
         return StoredSnapshot(
             id=row[0],
             source_id=row[1],

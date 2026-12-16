@@ -50,5 +50,6 @@ class Default(WorkerEntrypoint):
         return await asgi.fetch(_get_runtime(self.env)["app"], request.js_object, self.env)
 
     async def scheduled(self, controller, env, ctx):
-        lb = _get_runtime(env)["leaderboards"]
+        # Tham số `env` là None ở lần gọi scheduled đầu tiên của isolate (đã gặp khi chạy local); dùng self.env.
+        lb = _get_runtime(self.env)["leaderboards"]
         await run_due(lb.sources, lb.runner, lb.store, utc_now())

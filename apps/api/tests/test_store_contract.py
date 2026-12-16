@@ -123,3 +123,17 @@ async def test_save_ok_500_entries_all_stored_in_order(store, clock):
     snap = await store.latest("s/a", SnapshotStatus.OK)
     assert [e.rank for e in snap.entries] == list(range(1, 501))
     assert snap.entries[499].name == "M500"
+
+
+async def test_latest_entry_limit_returns_first_n_by_rank(store, clock):
+    await store.save_ok("s", "s/a", clock.now, [entry(i, f"M{i}", float(i)) for i in range(1, 16)])
+    limited = await store.latest("s/a", SnapshotStatus.OK, entry_limit=10)
+    assert [e.rank for e in limited.entries] == list(range(1, 11))
+    assert len((await store.latest("s/a", SnapshotStatus.OK)).entries) == 15
+
+
+async def test_latest_error_snapshot_has_no_entries(store, clock):
+    await store.save_error("s", "s/a", clock.now, "boom")
+    snap = await store.latest("s/a", SnapshotStatus.ERROR)
+    assert snap.error == "boom"
+    assert snap.entries == []

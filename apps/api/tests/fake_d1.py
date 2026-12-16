@@ -27,6 +27,7 @@ class FakeStatement:
         return FakeStatement(self._d1, self.sql, args)
 
     def _execute(self) -> SimpleNamespace:
+        self._d1.executed_sql.append(self.sql)
         cur = self._d1.conn.execute(self.sql, self.args)
         rows = [dict(r) for r in cur.fetchall()] if cur.description else []
         return SimpleNamespace(
@@ -51,10 +52,17 @@ class FakeD1:
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.conn.executescript(MIGRATION.read_text(encoding="utf-8"))
+        self.executed_sql: list[str] = []
+        self.fail_batch_after: int | None = None  # nổ sau N câu lệnh trong batch (batch là một giao dịch nên được rollback)
 
     def prepare(self, sql: str) -> FakeStatement:
         return FakeStatement(self, sql)
 
     async def batch(self, statements: list[FakeStatement]) -> list[SimpleNamespace]:
         with self.conn:
-            return [s._execute() for s in statements]
+            results = []
+            for i, stmt in enumerate(statements):
+                if self.fail_batch_after is not None and i >= self.fail_batch_after:
+                    raise RuntimeError("D1_ERROR: batch failed")
+                results.append(stmt._execute())
+            return results

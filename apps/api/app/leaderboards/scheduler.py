@@ -4,7 +4,7 @@ import asyncio
 import contextlib
 import logging
 from collections.abc import Callable, Sequence
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .models import LeaderboardSource
 from .runner import IngestionRunner
@@ -48,4 +48,4 @@ class LeaderboardScheduler:
 
     async def tick(self) -> None:
         """Một vòng: lấy các nguồn đã đến hạn rồi dọn snapshot quá hạn lưu."""
-        await run_due(self._sources, self._runner, self._store, self._clock())
+        await run_due(self._sources, self._runner, self._store, self._clock(), slack=timedelta(0))

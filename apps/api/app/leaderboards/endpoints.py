@@ -21,7 +21,7 @@ def _svc(request: Request) -> Leaderboards:
 
 
 async def _build_card(svc: Leaderboards, source: LeaderboardSource, board: BoardInfo, limit: int | None) -> BoardCard:
-    ok = await svc.store.latest(board.key, SnapshotStatus.OK)
+    ok = await svc.store.latest(board.key, SnapshotStatus.OK, entry_limit=limit)
     err = await svc.store.latest(board.key, SnapshotStatus.ERROR)
     state = compute_state(ok, err, source.interval, svc.clock())
     entries = (ok.entries if ok else [])[:limit]

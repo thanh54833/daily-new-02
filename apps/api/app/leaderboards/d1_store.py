@@ -7,7 +7,6 @@ from typing import Any
 from .models import BoardEntry, SnapshotStatus, StoredSnapshot
 
 MAX_ERROR_LENGTH = 500
-BATCH_SIZE = 100  # số câu lệnh mỗi lần db.batch(); mỗi batch tính là một truy vấn của lần gọi Worker
 
 
 def _to_ms(dt: datetime) -> int:
@@ -33,28 +32,27 @@ class D1SnapshotStore:
         return None
 
     async def save_ok(self, source_id: str, board_key: str, at: datetime, entries: list[BoardEntry]) -> None:
-        row = _py(
-            await self._db.prepare(
-                "INSERT INTO snapshots(source_id, board_key, fetched_at, status) VALUES (?,?,?,?) RETURNING id"
+        """Snapshot và mọi dòng ghi trong MỘT db.batch (một giao dịch): lỗi giữa chừng không để lại snapshot thiếu dòng."""
+        fetched_at = _to_ms(at)
+        ok = int(SnapshotStatus.OK)
+        statements = [
+            self._db.prepare("INSERT INTO snapshots(source_id, board_key, fetched_at, status) VALUES (?,?,?,?)").bind(
+                source_id, board_key, fetched_at, ok
             )
-            .bind(source_id, board_key, _to_ms(at), int(SnapshotStatus.OK))
-            .first()
-        )
-        snapshot_id = row["id"]
-        statements = []
+        ]
+        snapshot_id = "(SELECT MAX(id) FROM snapshots WHERE source_id=? AND board_key=? AND fetched_at=? AND status=?)"
         for e in entries:
             extra = json.dumps(e.extra, ensure_ascii=False)
             if e.value is None:
                 stmt = self._db.prepare(
-                    "INSERT INTO entries(snapshot_id, rank, name, value, unit, extra_json) VALUES (?,?,?,NULL,?,?)"
-                ).bind(snapshot_id, e.rank, e.name, e.unit, extra)
+                    f"INSERT INTO entries(snapshot_id, rank, name, value, unit, extra_json) VALUES ({snapshot_id},?,?,NULL,?,?)"
+                ).bind(source_id, board_key, fetched_at, ok, e.rank, e.name, e.unit, extra)
             else:
                 stmt = self._db.prepare(
-                    "INSERT INTO entries(snapshot_id, rank, name, value, unit, extra_json) VALUES (?,?,?,?,?,?)"
-                ).bind(snapshot_id, e.rank, e.name, e.value, e.unit, extra)
+                    f"INSERT INTO entries(snapshot_id, rank, name, value, unit, extra_json) VALUES ({snapshot_id},?,?,?,?,?)"
+                ).bind(source_id, board_key, fetched_at, ok, e.rank, e.name, e.value, e.unit, extra)
             statements.append(stmt)
-        for i in range(0, len(statements), BATCH_SIZE):
-            await self._db.batch(statements[i : i + BATCH_SIZE])
+        await self._db.batch(statements)
 
     async def save_error(self, source_id: str, board_key: str, at: datetime, error: str) -> None:
         await (
@@ -63,7 +61,7 @@ class D1SnapshotStore:
             .run()
         )
 
-    async def latest(self, board_key: str, status: SnapshotStatus) -> StoredSnapshot | None:
+    async def latest(self, board_key: str, status: SnapshotStatus, entry_limit: int | None = None) -> StoredSnapshot | None:
         row = _py(
             await self._db.prepare(
                 "SELECT id, source_id, board_key, fetched_at, status, error FROM snapshots "
@@ -74,14 +72,16 @@ class D1SnapshotStore:
         )
         if not row:
             return None
-        res = (
-            await self._db.prepare(
-                "SELECT rank, name, value, unit, extra_json FROM entries WHERE snapshot_id=? ORDER BY rank, id"
+        entries = []
+        if status == SnapshotStatus.OK:  # snapshot lỗi không có dòng: bỏ một truy vấn
+            res = await (
+                self._db.prepare(
+                    "SELECT rank, name, value, unit, extra_json FROM entries WHERE snapshot_id=? ORDER BY rank, id LIMIT ?"
+                )
+                .bind(row["id"], -1 if entry_limit is None else entry_limit)
+                .all()
             )
-            .bind(row["id"])
-            .all()
-        )
-        entries = [_py(r) for r in res.results]
+            entries = [_py(r) for r in res.results]
         return StoredSnapshot(
             id=row["id"],
             source_id=row["source_id"],
