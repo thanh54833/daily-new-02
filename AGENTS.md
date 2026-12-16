@@ -41,9 +41,9 @@ brainstorming → writing-plans → test-driven-development → verification-bef
 ## Conventions
 - Secret ở biến môi trường (tên trong `apps/api/app/config.py`), không commit; `*.db` đã gitignore.
 - Hook ở `.claude/settings.json` tự chạy `ruff format` sau mỗi lần sửa file Python.
-- Chỉ ghi vào AGENTS.md những gì agent không tự suy ra được từ code. Lệnh nào ghi ở đây phải đã chạy thử.
+- Chỉ ghi vào AGENTS.md những gì agent không tự suy ra được từ code; lệnh phải có nguồn trong `Makefile`, `package.json`, `pyproject.toml` hoặc CI.
 
 ## Gotchas
-- Remote chỉ có nhánh `feat/ui-redesign` (mặc định), chưa có `main`; CI chạy khi push ở mọi nhánh nên không cần PR để thấy kết quả.
+- Remote chưa có `main`; nhánh mặc định là `feat/ui-redesign` và là đích của PR (kể cả PR Dependabot). CI chạy khi push ở mọi nhánh nên không cần PR để thấy kết quả.
 - Spec migration Cloudflare (`docs/superpowers/specs/2026-12-16-fastapi-cloudflare-migration-design.md`) còn các cổng quyết định mở; phần deploy chưa làm, API hiện chạy local với SQLite. Chưa thêm code theo Workers/D1 khi chưa có plan được duyệt.
 - `.vaults/reports/dotnet-best-practices-2026.md` và `docs/superpowers/specs/2026-12-16-leaderboard-hub-design.md` mô tả stack .NET cũ; hiện trạng lấy từ spec as-built.
