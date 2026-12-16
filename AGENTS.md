@@ -13,7 +13,7 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 | `docs/superpowers/specs/`, `docs/superpowers/plans/` | Spec và plan từng feature. Hiện trạng leaderboard: `docs/superpowers/specs/2026-12-16-leaderboard-hub-as-built.md` |
 | `.vaults/reports/` | Báo cáo best practice làm cơ sở cho quy ước; workflow agent: `.vaults/reports/agent-workflow-current-stack-2026.md` |
 | `.github/workflows/` | `ci.yml` (chạy đúng các lệnh của `make verify`), `zizmor.yml` (lint workflow); `.github/dependabot.yml` |
-| `Makefile` | `make dev`, `make verify`, `make kills`, `make pc` (= `git add -A` + commit + push) |
+| `Makefile` | `make dev`, `make dev-worker`, `make verify`, `make kills`, `make pc` (= `git add -A` + commit + push) |
 
 ## Commands
 - **`make verify`** chạy mọi check của cả hai app; `make verify-api` / `make verify-web` chạy riêng.
@@ -22,6 +22,8 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 - Báo xong chỉ khi lệnh verify của app đã sửa chạy xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
 - Design check đầy đủ khi dev server chạy: `npx impeccable detect http://localhost:5173`.
 - `make dev` chạy API (cổng 5080) + web (5173, Vite proxy tới API); đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`. `make kills` dừng tiến trình trên các cổng dev.
+- `make dev-worker` chạy bản Cloudflare Worker cục bộ (web đã build + API + D1 miniflare, cổng 8787 hoặc `WORKER_PORT`); cần Node ≥ 22.19 và `npm run build` được chạy tự động. Đặt `LEADERBOARD_REFRESH_TOKEN` trong shell để dùng refresh. Dữ liệu D1 cục bộ mất mỗi lần chạy lại (stage dựng lại).
+- Deploy Cloudflare: workflow `.github/workflows/deploy.yml` chạy khi push `main` (merge vào `main` = deploy thật); secrets GitHub `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`; Worker secrets do chủ repo tự đặt (`LEADERBOARD_REFRESH_TOKEN`, `LEADERBOARD_GITHUB_TOKEN`). Chi tiết ở `apps/api/AGENTS.md`.
 - Python ghim ở `apps/api/.python-version`, Node ở `apps/web/.nvmrc`; CI đọc đúng hai file này.
 
 ## Design
@@ -45,5 +47,5 @@ brainstorming → writing-plans → test-driven-development → verification-bef
 
 ## Gotchas
 - Nhánh mặc định là `main` và là đích của PR (kể cả PR Dependabot). CI chạy khi push ở mọi nhánh nên không cần PR để thấy kết quả.
-- Spec migration Cloudflare (`docs/superpowers/specs/2026-12-16-fastapi-cloudflare-migration-design.md`) còn các cổng quyết định mở; phần deploy chưa làm, API hiện chạy local với SQLite. Chưa thêm code theo Workers/D1 khi chưa có plan được duyệt.
+- Cloudflare: spec `docs/superpowers/specs/2026-12-16-fastapi-cloudflare-migration-design.md`, plan `docs/superpowers/plans/2026-12-16-cloudflare-deploy.md`, số đo smoke ở `.vaults/reports/cloudflare-smoke-2026-12-16.md`. Code Worker/D1 đã có nhưng chưa deploy production (merge `main` mới deploy). Worker `daily-new-smoke` còn sót trên Cloudflare, xoá tay khi không cần.
 - `.vaults/reports/dotnet-best-practices-2026.md` và `docs/superpowers/specs/2026-12-16-leaderboard-hub-design.md` mô tả stack .NET cũ; hiện trạng lấy từ spec as-built.

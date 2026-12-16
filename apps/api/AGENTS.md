@@ -1,6 +1,6 @@
 # apps/api
 
-FastAPI + SQLite, Python ≥3.11 (ghim `.python-version`), quản lý bằng uv. Mọi lệnh chạy trong `apps/api`. Hành vi chi tiết: `docs/superpowers/specs/2026-12-16-leaderboard-hub-as-built.md`.
+FastAPI + SQLite (cục bộ) / Cloudflare Worker + D1 (production), Python ≥3.11 (ghim `.python-version`), quản lý bằng uv. Mọi lệnh chạy trong `apps/api`. Hành vi chi tiết: `docs/superpowers/specs/2026-12-16-leaderboard-hub-as-built.md`.
 
 - Verify: `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`. `filterwarnings = ["error"]` bật: sửa cảnh báo, đừng tắt.
 - Chạy: `uv run uvicorn app.main:app --reload --port 5080`; OpenAPI UI ở `http://localhost:5080/docs`. Thêm dependency bằng `uv add`.
@@ -21,3 +21,13 @@ OpenCode, OpenRouter, OpenRouter Apps (HTML `/apps`), skills.sh (HTML `www.skill
 ## Gotchas
 - Artificial Analysis chưa kiểm chứng live (cần key); parser dựng theo OpenAPI công bố nên lệch schema sẽ báo lỗi ở thẻ.
 - Chưa có: tin tức, đổi hạng/xu hướng, tách nhóm "mức dùng" và "benchmark".
+
+## Cloudflare Worker
+- `entry.py` (gốc `apps/api`) là Worker: `fetch` chuyển FastAPI qua ASGI (`/api/*`), `scheduled` chạy `run_due` (`app/leaderboards/tick.py`) theo cron `0 */12 * * *` UTC. Chỉ nối dây runtime (env, D1, fetch); logic ở `app/`, test bằng CPython với `tests/fake_d1.py`.
+- Store: `SnapshotStore` (`store_protocol.py`) có `SqliteSnapshotStore` (dev/test) và `D1SnapshotStore` (Worker); schema ở `migrations/0001_init.sql` dùng chung. Lease (chống chạy trùng nguồn) và cooldown refresh nằm trong store. D1 không nhận `None` khi bind: cột NULL ghi NULL trong câu SQL; tối đa 100 tham số mỗi câu.
+- HTTP trên Worker: `httpx` không chạy được trên Pyodide, dùng `app/http_client.py` (`FetchHttpClient` + `js_fetch`). Mọi nguồn chỉ dùng `get`, `status_code`, `text`, `is_success`, `raise_for_status`.
+- Chu kỳ nguồn trên Worker = 720 phút (`vars` trong `wrangler.jsonc`), stale sau 24h; cron 12h nên mặc định 3h/6h sẽ làm thẻ stale.
+- Refresh: `POST /api/leaderboards/<sourceId>/refresh` cần `Authorization: Bearer <LEADERBOARD_REFRESH_TOKEN>`; không cấu hình secret thì luôn 403. Secret đặt một lần bằng `wrangler secret put` (chủ repo tự làm, không commit).
+- **Luôn deploy/chạy qua stage**: wrangler đẩy mọi `.py` dưới thư mục module gốc (kể cả `.venv`, `.venv-workers`). `scripts/stage-worker.sh <dest>` dựng `<dest>/api/worker/{entry.py,app}` + `<dest>/web/dist`; rồi `cd <dest>/api && uv sync --locked && uv run pywrangler dev|deploy`. `make dev-worker` làm sẵn việc này.
+- `pywrangler` cần Node ≥ 22.19 (nvm: `v22.22.2`); runtime thực tế là Python 3.14 trên Pyodide. Import nặng (fastapi, bs4) phải ở cấp module trong `entry.py` để được snapshot; import trong hàm làm khởi động nguội bị cắt (lỗi 1101/1102).
+- Khởi động nguội tốn ~1–1,5 giây CPU, request nóng vài ms (số đo ở `.vaults/reports/cloudflare-smoke-2026-12-16.md`).

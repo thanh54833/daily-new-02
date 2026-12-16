@@ -1,6 +1,6 @@
 # Chuyển API leaderboard sang FastAPI trên Cloudflare — thiết kế
 
-Ngày: 2026-12-16 · Trạng thái: các cổng quyết định đã chốt, chờ viết plan. **Cập nhật:** bước port FastAPI chạy local (SQLite, scheduler nền) đã làm xong và `apps/api` .NET đã bị xoá; phần Cloudflare (Workers/D1/Cron) vẫn chưa làm; các cổng quyết định đã chốt (xem mục Cổng quyết định).
+Ngày: 2026-12-16 · Trạng thái: các cổng quyết định đã chốt; code Worker/D1/cron đã viết theo plan `2026-12-16-cloudflare-deploy.md`, chờ deploy production. **Cập nhật:** bước port FastAPI chạy local (SQLite, scheduler nền) đã làm xong và `apps/api` .NET đã bị xoá; phần Cloudflare (Workers/D1/Cron) vẫn chưa làm; các cổng quyết định đã chốt (xem mục Cổng quyết định).
 
 ## Ý định và lý do
 Chạy **toàn bộ app (web + API + lịch lấy dữ liệu) trên Cloudflare**, rẻ và ít vận hành, thay vì giữ API .NET cần một máy chủ chạy liên tục và một đĩa bền cho SQLite. Người dùng muốn FastAPI (Python) cho API. Đây là thay đổi kiến trúc hosting; **sản phẩm giữ nguyên**: cùng trang leaderboard, cùng nguồn, cùng hành vi.
