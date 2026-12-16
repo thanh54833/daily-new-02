@@ -10,10 +10,10 @@ web
 Existing: React 19 + Vite + TanStack Query (apps/web), .NET API (apps/api).
 
 ## Users
-[Inferred] Internal developers of the daily-new app; no end-user audience confirmed yet.
+Chủ repo (một người dùng, chạy local, không đăng nhập). Mở trang để xem nhanh, thường là buổi sáng hoặc giữa việc.
 
 ## Product Purpose
-[Inferred] Web frontend for the daily-new API. Currently shows API health (`/api/ping`). Purpose and success criteria are undecided.
+Một nơi tổng hợp ranking/leaderboard AI và dev (OpenCode Data, OpenRouter; sau này Artificial Analysis, Star History qua GitHub, arena.ai) để xem nhanh, và sau này thêm tin tức. Thành công = mở trang là thấy ngay top của mọi bảng, biết dữ liệu mới hay cũ. Thêm nguồn mới phải rẻ. Nguồn lỗi chỉ ảnh hưởng thẻ của nó.
 
 ## Brand Commitments
 Binding visual reference (user-directed): the design system of impeccable.style gallery example 42d9852f2e6eb2d2 ("Observability"), cloned exactly. See DESIGN.md.
