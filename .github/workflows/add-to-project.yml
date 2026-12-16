@@ -1,0 +1,21 @@
+name: Add to Project
+
+on:
+  # pull_request_target chỉ để thêm PR vào project; không checkout code PR.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- chỉ gọi API project, không checkout code PR
+  issues:
+    types: [opened, reopened]
+
+permissions: {}
+
+jobs:
+  add-to-project:
+    # Bỏ qua khi chưa đặt biến PROJECT_URL (repo chưa có project board).
+    if: github.repository_owner == 'thanh54833' && vars.PROJECT_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/add-to-project@f2c1f1fa649a891be84948ea89b5dfba1526ef05 # v2.0.1
+        with:
+          project-url: ${{ vars.PROJECT_URL }}
+          github-token: ${{ secrets.PROJECTS_TOKEN }} # zizmor: ignore[secrets-outside-env] -- token project, không phải secret môi trường

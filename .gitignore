@@ -17,3 +17,10 @@ apps/web/playwright/.cache/
 
 # Stage của make dev-worker
 .worker-stage/
+
+# coverage
+.coverage
+htmlcov/
+apps/web/playwright-report/
+__pycache__/
+*.pyc

@@ -1,0 +1,50 @@
+name: Guard Dependencies
+
+on:
+  # pull_request_target để có quyền comment/đóng PR từ fork; chỉ đọc metadata, không checkout code PR.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- chỉ đọc context.payload, không checkout code PR
+    branches: [main]
+    paths:
+      - apps/api/pyproject.toml
+      - apps/api/uv.lock
+      - apps/web/package.json
+      - apps/web/package-lock.json
+
+permissions: {}
+
+jobs:
+  check-author:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Chỉ chủ repo và bot được phép đổi dependency
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            const assoc = pr.author_association;
+            const botAllowlist = new Set(['dependabot[bot]']);
+            const allowedAssociations = new Set(['MEMBER', 'OWNER']);
+            const allowed = botAllowlist.has(author) || (assoc != null && allowedAssociations.has(assoc));
+            if (!allowed) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr.number,
+                body: 'PR này sửa file dependency (`pyproject.toml`, `uv.lock`, `package.json` hoặc `package-lock.json`), chỉ chủ repo được phép. Hãy mở một discussion mô tả thay đổi bạn cần.\n\nPR được đóng tự động.',
+              });
+              await github.rest.pulls.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                state: 'closed',
+              });
+              core.setFailed('Thay đổi dependency chỉ dành cho chủ repo.');
+            } else {
+              console.log(`Tác giả ${author} (author_association=${assoc}) được phép đổi dependency.`);
+            }
