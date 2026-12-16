@@ -6,6 +6,11 @@ import time
 import asgi
 from workers import Response, WorkerEntrypoint
 
+# Import ở cấp module để Cloudflare snapshot sau khi import lúc deploy (giảm CPU lúc khởi động nguội).
+from app.config import Settings
+from app.leaderboards.services import build_sources
+from app.main import app
+
 
 class _Res:
     def __init__(self, status_code: int, text: str) -> None:
@@ -54,9 +59,6 @@ def _heap_mb() -> int | None:
 
 async def probe(only: str | None = None) -> list[dict]:
     # Import trong hàm để lỗi import (httpx/bs4 trên Pyodide) hiện ra trong kết quả, không làm sập Worker.
-    from app.config import Settings
-    from app.leaderboards.services import build_sources
-
     http = _FetchClient()
     out = []
     try:
@@ -101,6 +103,4 @@ class Default(WorkerEntrypoint):
             except Exception as ex:
                 body = [{"source": "_setup", "ok": False, "error": f"{type(ex).__name__}: {ex}"[:300], "boards": 0, "wall_ms": 0}]
             return Response(json.dumps(body), headers={"content-type": "application/json"})
-        from app.main import app
-
         return await asgi.fetch(app, request.js_object, self.env)
