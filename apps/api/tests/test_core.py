@@ -6,8 +6,9 @@ import pytest
 from app.leaderboards.cooldown import RefreshCooldown
 from app.leaderboards.models import BoardResult, BoardState, SnapshotStatus
 from app.leaderboards.runner import IngestionRunner
-from app.leaderboards.scheduler import RETENTION, LeaderboardScheduler
+from app.leaderboards.scheduler import LeaderboardScheduler
 from app.leaderboards.status import compute_state
+from app.leaderboards.tick import RETENTION
 
 from .fakes import FakeSource, entry
 

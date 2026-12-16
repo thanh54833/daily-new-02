@@ -9,3 +9,4 @@ data/
 .wrangler/
 python_modules/
 pylock.toml
+.venv-workers/

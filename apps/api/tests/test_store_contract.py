@@ -6,8 +6,8 @@ import pytest
 
 from app.leaderboards.d1_store import D1SnapshotStore
 from app.leaderboards.models import SnapshotStatus
-from app.leaderboards.scheduler import RETENTION
 from app.leaderboards.store import SqliteSnapshotStore
+from app.leaderboards.tick import RETENTION
 
 from .fake_d1 import FakeD1
 from .fakes import entry

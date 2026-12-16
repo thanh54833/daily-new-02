@@ -1,7 +1,19 @@
 {
-  "name": "daily-new-smoke",
+  "name": "daily-new",
   "main": "entry.py",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["python_workers"],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Cron 12 giờ một lần (UTC); mọi nguồn chạy mỗi lần cron nên chu kỳ nguồn = 720 phút (stale sau 24h).
+  "triggers": { "crons": ["0 */12 * * *"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "daily-new", "migrations_dir": "migrations" }],
+  "vars": {
+    "LEADERBOARD_INTERVAL_MINUTES_OPENCODE": "720",
+    "LEADERBOARD_INTERVAL_MINUTES_OPENROUTER": "720",
+    "LEADERBOARD_INTERVAL_MINUTES_OPENROUTERAPPS": "720",
+    "LEADERBOARD_INTERVAL_MINUTES_SKILLSSH": "720",
+    "LEADERBOARD_INTERVAL_MINUTES_ARENA": "720",
+    "LEADERBOARD_INTERVAL_MINUTES_GITHUB": "720",
+    "LEADERBOARD_INTERVAL_MINUTES_ARTIFICIALANALYSIS": "720"
+  }
 }
