@@ -31,7 +31,7 @@ export default function App() {
               <div className="tb-cell">Net<b>/api/ping</b></div>
             </div>
             <div className="tb-main">
-              <h1>Web <em>online</em></h1>
+              <h1>Web <em>{data ? 'online' : error ? 'offline' : 'probing'}</em></h1>
               <p className="lede">Frontend wired to the API health net.</p>
             </div>
           </div>
