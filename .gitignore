@@ -19,3 +19,5 @@ apps/web/playwright/.cache/
 .coverage
 htmlcov/
 apps/web/playwright-report/
+__pycache__/
+*.pyc

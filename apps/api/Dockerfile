@@ -1,11 +1,11 @@
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+FROM ghcr.io/astral-sh/uv:python3.11-bookworm-slim
 
 WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
 
-# Cài dependency trước để cache layer; nhóm dev giữ lại vì uvicorn nằm ở đó.
+# Cài dependency trước để cache layer; bỏ nhóm dev (pytest, ruff) khỏi image chạy.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked --no-install-project
+RUN uv sync --locked --no-install-project --no-dev
 
 COPY app ./app
 
