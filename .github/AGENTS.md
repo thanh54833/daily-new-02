@@ -15,6 +15,8 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 | `workflows/playwright.yml` | E2E Playwright cho `apps/web` với API giả; chỉ chạy khi `apps/**` đổi (hoặc chạy tay) |
 | `workflows/test-docker-compose.yml` | Build `compose.yml`, `up --wait`, `curl` API (`/health`) và web (`:8080`, proxy `/api`) |
 | `workflows/deploy-docker-compose.yml` | Chỉ chạy tay, cần self-hosted runner (repo chưa có, workflow ngủ); dùng `compose.deploy.yml` |
+| `workflows/prepare-release.yml` | Chạy tay: tăng phiên bản trong `release-notes.md` và mở PR nhãn `release`; cần secret `PR_TOKEN` |
+| `workflows/create-draft-release.yml` | PR nhãn `release` merge xong thì tạo draft release từ `release-notes.md` |
 | `workflows/detect-conflicts.yml` | Gắn nhãn `conflicts` cho PR xung đột; `pull_request_target`, không checkout code PR |
 | `workflows/guard-dependencies.yml` | Đóng PR của người ngoài sửa `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`; cho qua chủ repo và `dependabot[bot]` |
 | `workflows/issue-manager.yml` | Tự đóng issue/PR theo nhãn; chỉ chạy khi `repository_owner` là `thanh54833` |
@@ -35,3 +37,4 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 - Dependabot đặt `cooldown` 7 ngày và gom bản minor/patch thành một PR; PR bump lớn (vd `vitest` 5) có thể kéo theo PR khác lỗi `npm ci` vì peer dependency, nên gộp theo thứ tự.
 - Python và Node ghim ở `apps/api/.python-version` và `apps/web/.nvmrc`; workflow đọc đúng hai file này, không ghi số phiên bản trong YAML.
 - Workflow `pull_request_target` và `workflow_run` chỉ chạy từ file đã nằm trên `main`; kiểm thật sau khi merge, trước đó chỉ có zizmor.
+- Phiên bản release chỉ nằm trong `release-notes.md` (không đồng bộ vào `pyproject.toml`/`package.json`); script `scripts/prepare_release.py` dùng stdlib, test bằng `uv run --with pytest pytest scripts`, CI chưa chạy bộ test này.
