@@ -1,0 +1,58 @@
+name: deploy-smoke
+
+# Deploy thử bỏ đi (cổng 1 của spec Cloudflare): đo từng nguồn từ IP của Worker và CPU. Xoá khi xong Task 1.
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/cloudflare-deploy]
+    paths:
+      - .github/workflows/deploy-smoke.yml
+      - apps/api/entry.py
+      - apps/api/wrangler.jsonc
+
+permissions: {}
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apps/api
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: uv sync --locked
+      - name: Deploy
+        run: uv run pywrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+      - name: Probe từ Worker
+        run: |
+          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -1)
+          echo "Worker: $url"
+          for i in 1 2 3; do
+            curl -sS -m 120 "$url/probe" | python3 -m json.tool
+            sleep 5
+          done
+      - name: CPU time (GraphQL analytics, có thể thiếu quyền)
+        continue-on-error: true
+        run: |
+          since=$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)
+          until=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          query='query($acc:String!,$since:Time!,$until:Time!){viewer{accounts(filter:{accountTag:$acc}){workersInvocationsAdaptive(limit:20,filter:{scriptName:"daily-new-smoke",datetime_geq:$since,datetime_leq:$until}){sum{requests errors} quantiles{cpuTimeP50 cpuTimeP99 wallTimeP50 wallTimeP99}}}}}'
+          jq -n --arg q "$query" --arg a "$CLOUDFLARE_ACCOUNT_ID" --arg s "$since" --arg u "$until" '{query:$q,variables:{acc:$a,since:$s,until:$u}}' \
+            | curl -sS https://api.cloudflare.com/client/v4/graphql -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H 'Content-Type: application/json' -d @- | python3 -m json.tool
