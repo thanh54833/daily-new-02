@@ -1,0 +1,25 @@
+# Chạy cả hai app bằng Docker: `docker compose up --build` rồi mở http://localhost:8080.
+# Dev hằng ngày vẫn dùng `make dev`; compose này dùng cho CI và deploy.
+services:
+  api:
+    build: ./apps/api
+    ports:
+      - "5080:5080"
+    volumes:
+      - api-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: ./apps/web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  api-data:

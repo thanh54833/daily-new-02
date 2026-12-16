@@ -1,0 +1,33 @@
+name: Test Docker Compose
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+jobs:
+  test-docker-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose build
+      - run: docker compose up -d --wait
+      - name: API chạy
+        run: curl -fsS http://localhost:5080/health
+      - name: Web chạy và proxy được tới API
+        run: |
+          curl -fsS http://localhost:8080/ > /dev/null
+          curl -fsS http://localhost:8080/api/leaderboards > /dev/null
+      - name: Log khi lỗi
+        if: failure()
+        run: docker compose logs
+      - name: Dọn
+        if: always()
+        run: docker compose down -v --remove-orphans

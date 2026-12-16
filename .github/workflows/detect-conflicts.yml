@@ -1,0 +1,24 @@
+name: Conflict detector
+
+on:
+  push:
+  # pull_request_target cần để có quyền ghi nhãn trên PR; workflow không checkout hay chạy code của PR.
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- chỉ gọi API gắn nhãn, không checkout code PR
+    types: [synchronize]
+
+permissions: {}
+
+jobs:
+  main:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Gắn nhãn PR bị xung đột
+        uses: eps1lon/actions-label-merge-conflict@0273be72a0bbd58fcd71d0d6c02c209b50d1e5e1 # v3.1.0
+        with:
+          dirtyLabel: conflicts
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          commentOnDirty: PR này có xung đột merge cần giải quyết.
