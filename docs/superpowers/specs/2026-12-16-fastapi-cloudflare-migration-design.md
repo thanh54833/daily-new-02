@@ -1,6 +1,6 @@
 # Chuyển API leaderboard sang FastAPI trên Cloudflare — thiết kế
 
-Ngày: 2026-12-16 · Trạng thái: chờ duyệt
+Ngày: 2026-12-16 · Trạng thái: chờ duyệt. **Cập nhật:** bước port FastAPI chạy local (SQLite, scheduler nền) đã làm xong và `apps/api` .NET đã bị xoá; phần Cloudflare (Workers/D1/Cron) vẫn chưa làm và các cổng quyết định bên dưới còn mở.
 
 ## Ý định và lý do
 Chạy **toàn bộ app (web + API + lịch lấy dữ liệu) trên Cloudflare**, rẻ và ít vận hành, thay vì giữ API .NET cần một máy chủ chạy liên tục và một đĩa bền cho SQLite. Người dùng muốn FastAPI (Python) cho API. Đây là thay đổi kiến trúc hosting; **sản phẩm giữ nguyên**: cùng trang leaderboard, cùng nguồn, cùng hành vi.
@@ -69,6 +69,18 @@ Người dùng: chủ repo (spec gốc: chạy local, một người dùng). Vi�
 - **HTTP client:** `httpx`/`fetch` async của Workers; đặt timeout cho mọi request (thay cho `CancellationToken`).
 - **Cấu hình:** chu kỳ từng nguồn là hằng trong code (hoặc biến trong wrangler config); token GitHub là Worker secret.
 - **Web dev:** `API_URL` trỏ tới `pywrangler dev` (cổng do builder chọn); production không cần proxy.
+
+## Quyết định bổ sung sau builder check (lựa chọn của tác giả spec)
+- **Header refresh:** `Authorization: Bearer <REFRESH_TOKEN>`. Web không gọi refresh nên không bị ảnh hưởng.
+- **Stale không phụ thuộc nhịp cron:** ngưỡng stale vẫn là 2× chu kỳ của nguồn (như `BoardStatus.Compute`), tính từ `fetched_at`; đổi tick từ 1 phút sang 15 phút chỉ làm lần lấy trễ tối đa 15 phút, chưa đủ để chạm ngưỡng (nhỏ nhất là 2×3h). Retention 30 ngày không đổi.
+- **Cron 15 phút:** chấp nhận được với chu kỳ 3h/6h. Mỗi tick chỉ chạy nguồn đến hạn; nếu một tick gom nhiều nguồn vượt CPU hoặc số truy vấn, plan được phép tách thành nhiều lần gọi (mỗi tick một nguồn đến hạn). Giới hạn cron/CPU/truy vấn phải kiểm trên docs chính thức khi lập plan.
+- **Arena và GitHub:** Python dùng cùng URL/endpoint và cách xác thực như `ArenaSource.cs` và `GitHubStarsSource.cs` hiện tại (builder đọc code .NET). Token GitHub là tùy chọn như bản .NET. Rủi ro IP dùng chung của Cloudflare với rate limit GitHub và chặn của Arena là ẩn số thật, xử lý bằng cổng kiểm ở mục dưới.
+
+## Cổng quyết định (chờ người dùng xác nhận)
+Hai điểm dưới đây chưa có câu trả lời; plan chưa được khóa cho tới khi người dùng chọn.
+1. **Deploy sớm để đo:** có cho phép một lần deploy thử bỏ đi lên Cloudflare (bằng tài khoản/token của chủ repo, do chủ repo tự cấp) **trước khi** port đủ 5 nguồn, để đo CPU thực và kiểm từng nguồn có lấy được từ IP của Worker không? Nếu không, việc đo dời về cuối và rủi ro bỏ cả bản port.
+2. **Nếu vượt giới hạn CPU gói Paid:** chấp nhận lùi sang B (Hono/TypeScript), hay Python là yêu cầu cứng?
+3. **Cắt .NET khi có nguồn bị chặn:** nếu một nguồn không lấy được từ Worker, có cho cắt .NET với nguồn đó ở trạng thái lỗi (hiện lỗi trên thẻ), hay phải đủ 5 nguồn?
 
 ## Tiêu chí hoàn thành
 - Với cùng fixture, từng parser Python ra cùng entry (rank, name, value, unit, extra) như parser .NET; test pytest chạy xanh.

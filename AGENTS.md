@@ -1,29 +1,29 @@
 # daily-new
 
-Monorepo: .NET 10 Minimal API (`apps/api`) + React 19/Vite SPA (`apps/web`), đang ở trạng thái template trống, feature thêm dần.
+Monorepo: FastAPI (Python 3.11+, `apps/api`) + React 19/Vite SPA (`apps/web`), đang ở trạng thái template trống, feature thêm dần.
 
 ## Map
 | Path | Chứa gì |
 |---|---|
-| `apps/api` | API .NET theo vertical slice (`src/Api/Features/<Feature>`), test ở `apps/api/tests/Api.Tests` |
+| `apps/api` | API FastAPI (`app/leaderboards` lõi, `app/sources/<nguồn>.py`), test pytest ở `apps/api/tests` |
 | `apps/web` | SPA React theo feature (`src/features/<feature>`); xem `apps/web/AGENTS.md` |
 | `.impeccable/surfaces/` | Brief giao diện từng trang (hiện có `leaderboards.md`) |
 | `PRODUCT.md` | Impeccable: người dùng, mục đích, ràng buộc sản phẩm |
 | `DESIGN.md` | Impeccable: token màu/typography và luật thiết kế |
-| `.vaults/reports` | Báo cáo best practice (.NET, React, Superpowers) làm cơ sở cho quy ước ở đây |
+| `.vaults/reports` | Báo cáo best practice (.NET cũ, React, Superpowers) làm cơ sở cho quy ước ở đây |
 | `Makefile` | `make pc` = `git add -A` + commit + push |
 
 ## Commands
-- API: `dotnet run --project src/Api` (cổng 5080), verify bằng `dotnet test`; chạy trong `apps/api`.
+- API: `uv run uvicorn app.main:app --reload --port 5080`, verify bằng `uv run pytest` và `uv run ruff check .`; chạy trong `apps/api` (cần `uv`).
 - Web: `npm run dev` (cổng 5173, proxy tới API ở cổng 5080); verify bằng `npm run lint`, `npm test`, `npm run build`; chạy trong `apps/web`.
 - Báo xong chỉ khi các lệnh verify của app đã sửa chạy xanh và đã đọc output.
 - Design check: `npx impeccable detect apps/web/src`.
 
 ## Leaderboards
-- Nguồn cắm vào `ILeaderboardSource` (`apps/api/src/Api/Features/<Nguồn>`), đăng ký ở `LeaderboardServices.AddLeaderboards`; lõi/lưu snapshot ở `Features/Leaderboards`. Spec: `docs/superpowers/specs/2026-12-16-leaderboard-hub-design.md`.
-- DB SQLite tự tạo ở `apps/api/src/Api/data/leaderboard.db` (gitignore `*.db`). Làm mới tay: `curl -X POST localhost:5080/api/leaderboards/<sourceId>/refresh` (chỉ localhost, cách nhau 1 phút).
-- Test parser dùng fixture trong `apps/api/tests/Api.Tests/Fixtures`; site đổi giao diện thì chụp lại fixture. Test host dùng `ApiFactory` (không scheduler, không mạng).
-- Nguồn hiện có: OpenCode, OpenRouter, LMArena (dataset Hugging Face, CC BY 4.0, vì arena.ai bị Cloudflare chặn), GitHub stars (repo ở `Leaderboard:GitHub:Repos`; token tuỳ chọn `Leaderboard:GitHub:Token` qua user-secrets để thoát giới hạn 60 request/giờ), Artificial Analysis (chỉ bật khi có `Leaderboard:ArtificialAnalysis:ApiKey` qua user-secrets; key miễn phí tạo trên Insights Platform; bắt buộc ghi nguồn, chỉ dùng nội bộ). Ghi nguồn hiển thị ở `SourceCredits.tsx`, thêm nguồn mới nhớ thêm vào đó.
+- Nguồn là class có `id`, `display_name`, `interval`, `boards`, `fetch()` (Protocol `LeaderboardSource` ở `app/leaderboards/models.py`) trong `apps/api/app/sources/`, đăng ký ở `build_sources` (`app/leaderboards/services.py`); lõi/lưu snapshot ở `app/leaderboards`. Spec: `docs/superpowers/specs/2026-12-16-leaderboard-hub-design.md`.
+- DB SQLite tự tạo ở `apps/api/data/leaderboard.db` (đổi bằng `LEADERBOARD_DB_PATH`) (gitignore `*.db`). Làm mới tay: `curl -X POST localhost:5080/api/leaderboards/<sourceId>/refresh` (chỉ localhost, cách nhau 1 phút).
+- Test parser dùng fixture trong `apps/api/tests/fixtures`; site đổi giao diện thì chụp lại fixture. Test endpoint dùng `create_app(..., sources=[giả], store=SQLite :memory:)` với `Settings(scheduler_enabled=False)` (không scheduler, không mạng).
+- Nguồn hiện có: OpenCode, OpenRouter, LMArena (dataset Hugging Face, CC BY 4.0, vì arena.ai bị Cloudflare chặn), GitHub stars (repo ở `LEADERBOARD_GITHUB_REPOS`, cách nhau dấu phẩy; token tuỳ chọn `LEADERBOARD_GITHUB_TOKEN` qua biến môi trường để thoát giới hạn 60 request/giờ), Artificial Analysis (chỉ bật khi có `LEADERBOARD_ARTIFICIAL_ANALYSIS_API_KEY` qua biến môi trường; key miễn phí tạo trên Insights Platform; bắt buộc ghi nguồn, chỉ dùng nội bộ). Ghi nguồn hiển thị ở `SourceCredits.tsx`, thêm nguồn mới nhớ thêm vào đó.
 - Artificial Analysis chưa kiểm chứng live (cần key); parser dựng theo OpenAPI công bố nên lệch schema sẽ báo lỗi ở thẻ.
 - Chưa có: tin tức, đổi hạng/xu hướng, tách nhóm "mức dùng" và "benchmark".
 - `make dev` chạy API+web (đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`); `make kills` dừng tiến trình trên các cổng dev.
@@ -38,13 +38,11 @@ brainstorming → writing-plans → test-driven-development → verification-bef
 - API: viết test `WebApplicationFactory` cho endpoint trước, rồi mới thêm slice.
 
 ## Conventions
-- API: mỗi feature một thư mục có `<Feature>Endpoints.cs` với `Map<Feature>Endpoints()`, đăng ký trong `Program.cs` dưới route group `api`.
-- API: version package chỉ khai báo trong `apps/api/Directory.Packages.props`; warnings là lỗi, nên sửa cảnh báo thay vì tắt analyzer.
+- API: mỗi feature một package trong `app/` có `endpoints.py` với `APIRouter`, gắn vào router `/api` ở `app/main.py`; chu kỳ nguồn đổi bằng `LEADERBOARD_INTERVAL_MINUTES_<ID>`, tắt scheduler bằng `LEADERBOARD_SCHEDULER_ENABLED=false`.
+- API: dependency khai báo trong `apps/api/pyproject.toml` (lock `uv.lock`); pytest chạy với `filterwarnings = error`, nên sửa cảnh báo thay vì tắt; `ruff` phải sạch.
 - API: truyền `CancellationToken`, lỗi trả ProblemDetails qua `GlobalExceptionHandler`.
-- Secret ở user-secrets hoặc biến môi trường, không commit.
+- Secret ở biến môi trường, không commit.
 
 ## Gotchas
-- Máy dev có thể chỉ có runtime .NET mới hơn; `Directory.Build.props` đặt `RollForward=LatestMajor` để `net10.0` chạy được, prod vẫn dùng runtime 10.
-- `apps/api/nuget.config` chỉ dùng nuget.org vì central package management báo NU1507 khi có nhiều nguồn mà chưa map; thêm nguồn nội bộ thì kèm package source mapping.
-- `Microsoft.OpenApi` bị ghim ở `Directory.Packages.props` để vá GHSA-v5pm-xwqc-g5wc; giữ ghim đến khi bản kéo theo của ASP.NET đã vá.
+- Python tối thiểu 3.11; dùng `uv` (không cài vào Python hệ thống). Starlette `TestClient` cần `httpx2` (đã ở dev deps).
 - Chưa có CI (`.github` rỗng) và chưa có `.impeccable/surfaces/`; trang mới cần brief trước khi code (`/impeccable shape`).

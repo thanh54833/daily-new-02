@@ -7,7 +7,7 @@
 web
 
 ## Stack
-Existing: React 19 + Vite + TanStack Query (apps/web), .NET API (apps/api).
+Existing: React 19 + Vite + TanStack Query (apps/web), FastAPI (Python) API (apps/api).
 
 ## Users
 Chủ repo (một người dùng, chạy local, không đăng nhập). Mở trang để xem nhanh, thường là buổi sáng hoặc giữa việc.

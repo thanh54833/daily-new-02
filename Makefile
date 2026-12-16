@@ -10,7 +10,7 @@ pc:
 	git commit -m "$(MSG)"
 	git push
 
-# Chạy API (.NET) và web (Vite) cùng lúc; Ctrl-C dừng cả hai.
+# Chạy API (FastAPI) và web (Vite) cùng lúc; Ctrl-C dừng cả hai.
 # Đổi cổng khi bị chiếm: make dev API_PORT=5090 WEB_PORT=5174
 # Đang có dev server Vite khác của dự án: thêm VITE_FLAGS=--bypass-lock
 dev:
@@ -23,7 +23,7 @@ dev:
 		fi; \
 	done
 	@trap 'trap - INT TERM EXIT; kill 0' INT TERM EXIT; \
-	(cd apps/api && ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Api --no-launch-profile --urls http://localhost:$(API_PORT)) & \
+	(cd apps/api && uv run uvicorn app.main:app --reload --port $(API_PORT)) & \
 	(cd apps/web && API_URL=http://localhost:$(API_PORT) npm run dev -- --port $(WEB_PORT) --strictPort $(VITE_FLAGS)) & \
 	wait
 
