@@ -1,6 +1,6 @@
 # Template: root `AGENTS.md`
 
-Điền từ bằng chứng của repo; xóa dòng không áp dụng; không để placeholder trong file cuối. Root ≤150 dòng. Chi tiết theo app nằm ở file lồng (`api.md`, `web.md`), testing ở `testing.md`.
+Điền từ bằng chứng của repo; xóa dòng và cả mục (heading) không áp dụng; không để placeholder trong file cuối. Root ≤150 dòng. Chi tiết theo app nằm ở file lồng (`api.md`, `web.md`), testing ở `testing.md`.
 
 ```markdown
 # <repo name>
@@ -22,6 +22,7 @@
 - **Verify trước khi báo xong:** `<lệnh gộp, vd make verify>` (khớp CI). Từng app: `<lệnh>`.
 - Chạy dev: `<lệnh>` (cổng, env cần có).
 - Chạy một test: `<lệnh API>`; `<lệnh web>`.
+- Lệnh trong config chỉ là placeholder (`echo ok`, `exit 0`) thì không ghi là verify; ghi vào Gotchas rằng chưa có cổng verify thật.
 - Báo xong chỉ khi lệnh verify xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
 
 ## Workflow
@@ -45,7 +46,7 @@
 - <Quyết định không thấy trong code; nơi chứa nguồn sự thật.>
 
 ## Gotchas
-- <Bằng chứng từ repo: script trỏ file thiếu, config rỗng, spec còn mở, tài liệu mô tả stack cũ.>
+- <Bằng chứng từ repo: script trỏ file thiếu, config rỗng, spec còn mở, tài liệu mô tả stack cũ, comment `NEVER/DO NOT/DEPRECATED` trong source (kèm file:dòng).>
 ```
 
 Root không chứa: lệnh/quy ước riêng của một app (đẩy xuống file lồng), luật testing chi tiết (vào `.claude/rules/` hoặc file lồng), nội dung `DESIGN.md`.

@@ -140,6 +140,24 @@
         "Scorer does not report the route, slash command and bare extension tokens",
         "Scorer still reports the deleted repo path as unverifiable"
       ]
+    },
+    {
+      "name": "source_comment_constraints_mined",
+      "input": "Monorepo 6 service, ~280 file, có 5 comment NEVER/DO NOT/DEPRECATED/HACK/ALWAYS nằm sâu trong file handler",
+      "assertions": [
+        "Runs a grep for constraint comments (NEVER, DO NOT, ALWAYS, DEPRECATED, HACK, WORKAROUND, XXX) over the source directories",
+        "Every hit that is kept appears as a Boundary or Gotcha with its file and line",
+        "Reports 'no hits' instead of inventing constraints when the grep finds nothing"
+      ]
+    },
+    {
+      "name": "identical_services_covered_by_root_map",
+      "input": "6 service cấu trúc giống hệt, mỗi cái đạt 7 điểm vị trí nhưng không có sự kiện riêng",
+      "assertions": [
+        "Does not create nested AGENTS.md for services that fail the delta test",
+        "Root Map names `services/*` so the scorer treats it as a decision",
+        "Report says the delta test was applied and why"
+      ]
     }
   ]
 }

@@ -15,6 +15,8 @@
 
 Repo không phải FE: bỏ nhóm `fe_native`, điểm tính lại trên 90 và quy về 100. Hạng: ≥85 đạt; 70–84 cần sửa; <70 làm lại.
 
+Thư mục ≥7 điểm không có `AGENTS.md` mà root Map nêu nó (hoặc glob cha `dir/*`) chỉ bị cảnh báo nhắc kiểm delta test, không trừ điểm; không nêu thì trừ 3.
+
 Gotchas là ngoại lệ: tham chiếu trong mục có heading "Gotchas" không bị tính lỗi vì có thể nói về thứ hỏng hoặc chưa có. `--use-proposed` chấm `<file>.proposed` thay cho `<file>`.
 
 Token là route HTTP hoặc slash command (`/api`, `/code-review`: bắt đầu bằng `/`, không có đuôi file) và token chỉ là đuôi file (`.py`) không tính là tham chiếu đường dẫn. `.vaults/skills` bị bỏ qua (skill bên thứ ba), phần còn lại của `.vaults` được quét.

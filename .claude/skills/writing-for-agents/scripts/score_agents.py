@@ -143,6 +143,7 @@ def check_ref(tok, adir, root, scripts, targets, allfiles):
         return None
     if tok.startswith("www."):
         return None  # tên miền, không phải file
+    tok = re.sub(r":\d+(?:-\d+)?$", "", tok)  # `path:12` hoặc `path:12-20` là tham chiếu file:dòng
     if tok in PATH_EXT:
         return None  # nhắc đến đuôi file (`.py`), không phải đường dẫn
     if tok.startswith("/") and not tok.endswith(PATH_EXT):
@@ -279,7 +280,12 @@ def main():
             pl -= 2; F.append(("warn", k, 0, "root map does not mention this directory (orphan)"))
     for d, c in cands.items():
         if c["score"] >= 7 and not any(os.path.dirname(k) == d for k in nested):
-            pl -= 3; F.append(("warn", d, 0, f"placement score {c['score']} >= 7 but no AGENTS.md here"))
+            glob_cover = os.path.dirname(d) and (os.path.dirname(d) + "/*") in rootf
+            if d in rootf or (d + "/") in rootf or glob_cover:
+                # ≥7 điểm chỉ là điều kiện cần; root map nêu rõ thư mục (hoặc glob cha) = quyết định "không qua delta test"
+                F.append(("warn", d, 0, f"placement score {c['score']} >= 7, covered by root map (confirm delta test < 5 distinct lines)"))
+            else:
+                pl -= 3; F.append(("warn", d, 0, f"placement score {c['score']} >= 7 but no AGENTS.md here and root map does not cover it"))
     pts["placement"] = (20, max(pl, 0))
 
     # 4 writing (20)

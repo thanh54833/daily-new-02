@@ -25,7 +25,7 @@ Không dùng cho: viết `SKILL.md` → `superpowers:writing-skills`; viết sla
 
 ## Workflow
 
-1. **Discover (read-only).** Đọc cấu trúc, `package.json` scripts, `Makefile`, CI, mọi `AGENTS.md`/`CLAUDE.md`/`.cursor/rules` sẵn có. Chạy `python3 <thư mục skill>/scripts/score_agents.py <repo> --candidates` (thư mục skill là Base directory harness cung cấp; mọi lệnh script bên dưới dùng cùng cách gọi) lấy điểm vị trí. Xác định từng nút: FE (deps react/next/vue/svelte/astro, hoặc có `PRODUCT.md`/`DESIGN.md`/`.impeccable/`), API/backend (`pyproject.toml`, `go.mod`, `*.csproj`, `package.json` server), thư mục test; và config có sẵn (`CLAUDE.md`, `.claude/settings*.json`, `.claude/rules/`, `Makefile`, CI).
+1. **Discover (read-only).** Đọc cấu trúc, `package.json` scripts, `Makefile`, CI, mọi `AGENTS.md`/`CLAUDE.md`/`.cursor/rules` sẵn có. Chạy `python3 <thư mục skill>/scripts/score_agents.py <repo> --candidates` (thư mục skill là Base directory harness cung cấp; mọi lệnh script bên dưới dùng cùng cách gọi) lấy điểm vị trí. Quét comment ràng buộc trong source (bỏ thư mục sinh ra/vendor): `grep -rnE 'NEVER|DO NOT|ALWAYS|DEPRECATED|HACK|WORKAROUND|XXX' <thư mục src>`; mỗi hit là ứng viên Boundary hoặc Gotcha kèm `file:dòng`, thuộc phạm vi thư mục chứa nó (thư mục không có file lồng thì ghi ở root kèm đường dẫn đầy đủ), và chỉ vào file khi đã đọc đủ ngữ cảnh. Không có hit thì ghi vào report, không bịa. Xác định từng nút: FE (deps react/next/vue/svelte/astro, hoặc có `PRODUCT.md`/`DESIGN.md`/`.impeccable/`), API/backend (`pyproject.toml`, `go.mod`, `*.csproj`, `package.json` server), thư mục test; và config có sẵn (`CLAUDE.md`, `.claude/settings*.json`, `.claude/rules/`, `Makefile`, CI).
    - FE mà thiếu `PRODUCT.md` hoặc `DESIGN.md` → không tự viết hai file đó và không trỏ tới file chưa có; báo user chạy `/impeccable init` và `/impeccable document`, rồi sinh phần còn lại.
 2. **Place.** Dùng bảng Placement. Root luôn tạo; thư mục ≥7 điểm và qua delta test mới tạo file lồng.
 3. **Draft từ bằng chứng.** Mỗi nút một template riêng (bảng Templates). Mỗi dòng qua bộ lọc: không suy ra được từ code · đã verify (path/command có thật) · đúng phạm vi thư mục · viết dạng việc cần làm · không lặp lại parent hay `DESIGN.md`. Ghi ít nhất một gotcha lấy từ bằng chứng nếu repo có (script trỏ file thiếu, config rỗng, placeholder).
@@ -61,7 +61,7 @@ Mỗi luật có đúng một nhà: lệnh và workflow ở root (ngoại lệ c
 | Vai trò design system (package `ui`, `design`, `tokens`, `theme`, `components`, `styles`) | 3 |
 | App FE (deps FE hoặc ≥2 file `.tsx/.vue/.svelte/.astro`) | 3 |
 
-- **≥7**: tạo file. **<7**: parent đã bao.
+- **≥7**: ứng viên, phải qua delta test mới tạo file. **<7**: parent đã bao. Thư mục ≥7 mà không qua delta test thì root Map nêu rõ nó (hoặc glob cha như `services/*`) để scorer coi là đã quyết định.
 - **Delta test**: file lồng phải có ≥5 dòng nội dung (không tính heading) mà parent không có ý tương đương (lệnh, ranh giới, quy ước riêng). Đếm tay từng dòng; không đủ → gộp lên parent.
 - Luật phải đúng trước khi mở file bất kỳ trong thư mục, hoặc áp cho nhiều thư mục (vd mọi `*.tsx`) → để ở root hoặc `.claude/rules/*.md` có `paths:`, không để trong file lồng.
 - Root có bảng map: mỗi file lồng và mỗi file rules một dòng nói file đó chứa gì.
