@@ -27,3 +27,20 @@ it('credits each shown source with a link, and the licences that require it', as
   expect(within(footer).getByRole('link', { name: 'Artificial Analysis' })).toHaveAttribute('href', 'https://artificialanalysis.ai/')
   expect(within(footer).getByText('Mystery')).toBeInTheDocument()
 })
+
+it('credits skills.sh and OpenRouter Apps with links', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockResolvedValue(
+      new Response(JSON.stringify([board('skillssh', 'skills.sh'), board('openrouterapps', 'OpenRouter Apps')]), { status: 200 }),
+    ),
+  )
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <SourceCredits />
+    </QueryClientProvider>,
+  )
+  const footer = await screen.findByRole('contentinfo')
+  expect(within(footer).getByRole('link', { name: 'skills.sh' })).toHaveAttribute('href', 'https://www.skills.sh/')
+  expect(within(footer).getByRole('link', { name: 'OpenRouter Apps' })).toHaveAttribute('href', 'https://openrouter.ai/apps')
+})

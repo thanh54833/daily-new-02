@@ -12,6 +12,8 @@ from app.sources.artificial_analysis import ArtificialAnalysisSource
 from app.sources.github import GitHubStarsSource
 from app.sources.opencode import OpenCodeSource
 from app.sources.openrouter import OpenRouterSource
+from app.sources.openrouter_apps import OpenRouterAppsSource
+from app.sources.skills_sh import SkillsShSource
 
 from .cooldown import RefreshCooldown
 from .models import LeaderboardSource
@@ -34,6 +36,8 @@ def build_sources(settings: Settings, http: httpx.AsyncClient) -> list[Leaderboa
         OpenCodeSource(http, iv("opencode")),
         OpenRouterSource(http, iv("openrouter")),
         ArenaSource(http, iv("arena")),
+        SkillsShSource(http, iv("skillssh")),
+        OpenRouterAppsSource(http, iv("openrouterapps")),
     ]
     if settings.github_repos:
         sources.append(GitHubStarsSource(http, settings.github_repos, settings.github_token, iv("github")))

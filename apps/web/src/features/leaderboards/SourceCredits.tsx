@@ -11,6 +11,8 @@ const CREDITS: Record<string, Credit> = {
   opencode: { href: 'https://opencode.ai/data/' },
   openrouter: { href: 'https://openrouter.ai/rankings' },
   arena: { href: 'https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset', note: 'dữ liệu CC BY 4.0, qua Hugging Face' },
+  skillssh: { href: 'https://www.skills.sh/' },
+  openrouterapps: { href: 'https://openrouter.ai/apps' },
   github: { href: 'https://github.com/' },
   artificialanalysis: { href: 'https://artificialanalysis.ai/', note: 'chỉ dùng nội bộ' },
 }

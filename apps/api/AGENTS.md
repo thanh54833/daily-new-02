@@ -16,7 +16,7 @@ FastAPI + SQLite, Python ≥3.11, quản lý bằng uv. Mọi lệnh chạy tron
 - Làm mới tay: `curl -X POST localhost:5080/api/leaderboards/<sourceId>/refresh` (chỉ loopback, cách nhau 1 phút, trả 429 kèm `Retry-After`).
 
 ## Nguồn hiện có
-OpenCode, OpenRouter, LMArena (dataset Hugging Face, CC BY 4.0, vì arena.ai bị Cloudflare chặn), GitHub stars, Artificial Analysis (bắt buộc ghi nguồn, chỉ dùng nội bộ).
+OpenCode, OpenRouter, OpenRouter Apps (HTML `/apps`), skills.sh (HTML `www.skills.sh`; API JSON cần token Vercel nên không dùng; dòng gộp "+N more" bị bỏ), LMArena (dataset Hugging Face, CC BY 4.0, vì arena.ai bị Cloudflare chặn), GitHub stars, Artificial Analysis (bắt buộc ghi nguồn, chỉ dùng nội bộ).
 
 ## Gotchas
 - Artificial Analysis chưa kiểm chứng live (cần key); parser dựng theo OpenAPI công bố nên lệch schema sẽ báo lỗi ở thẻ.
