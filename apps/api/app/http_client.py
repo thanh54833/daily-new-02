@@ -47,13 +47,13 @@ class FetchHttpClient:
         return None
 
 
-async def js_fetch(url: str, headers: dict[str, str], timeout: float) -> tuple[int, str]:
-    """Fetcher thật trên Workers (gọi `fetch` của JS, theo redirect, huỷ sau `timeout` giây). Chỉ chạy trong runtime Workers."""
+async def js_fetch(url: str, headers: dict[str, str], timeout_s: float) -> tuple[int, str]:
+    """Fetcher thật trên Workers (gọi `fetch` của JS, theo redirect, huỷ sau `timeout_s` giây). Chỉ chạy trong runtime Workers."""
     from js import AbortSignal, Object, fetch
     from pyodide.ffi import to_js
 
     init = to_js(
-        {"headers": headers, "redirect": "follow", "signal": AbortSignal.timeout(int(timeout * 1000))},
+        {"headers": headers, "redirect": "follow", "signal": AbortSignal.timeout(int(timeout_s * 1000))},
         dict_converter=Object.fromEntries,
     )
     resp = await fetch(url, init)

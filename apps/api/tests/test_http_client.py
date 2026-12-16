@@ -6,8 +6,8 @@ from app.http_client import FetchHttpClient, HttpStatusError
 def make_client(status: int = 200, body: str = "hello"):
     calls = []
 
-    async def fake_fetch(url, headers, timeout):
-        calls.append((url, headers, timeout))
+    async def fake_fetch(url, headers, timeout_s):
+        calls.append((url, headers, timeout_s))
         return status, body
 
     return FetchHttpClient(fake_fetch, timeout=12.0), calls
