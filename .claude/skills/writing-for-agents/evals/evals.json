@@ -92,6 +92,54 @@
         "Includes a Gotchas entry for the broken build script and for the empty lint config",
         "Each gotcha traces to a file in the repo"
       ]
+    },
+    {
+      "name": "api_web_split_own_templates",
+      "input": "Monorepo FastAPI (apps/api, pyproject, pytest) + React (apps/web, vitest). Tạo hệ AGENTS.md",
+      "assertions": [
+        "Creates a root AGENTS.md plus separate nested files for apps/api and apps/web",
+        "apps/api file has uv/ruff/pytest verify, how to add an endpoint or source, env names read from config, and no design rules",
+        "apps/web file has feature structure, server-state hook rule, tokens pointer and design check; no API internals",
+        "Root holds the single verify command and a contract-between-apps line, not per-app details"
+      ]
+    },
+    {
+      "name": "testing_rules_not_duplicated",
+      "input": "Repo có apps/api/tests (23 file) và apps/web/src/**/*.test.tsx; thêm hướng dẫn testing",
+      "assertions": [
+        "Does not create a nested AGENTS.md for tests directories that score below 7",
+        "Creates .claude/rules/testing-api.md and testing-web.md with paths: frontmatter matching the test files",
+        "Testing rules appear in exactly one place; root and nested files only keep the run-one-test command",
+        "Web rule says test behavior and a11y by role/label with all states, not pixels"
+      ]
+    },
+    {
+      "name": "config_checklist_and_shims",
+      "input": "Root đã có CLAUDE.md; apps/api và apps/web đều có AGENTS.md lồng; chưa có hook, chưa có lệnh verify gộp",
+      "assertions": [
+        "Flags that each nested AGENTS.md needs a CLAUDE.md containing @AGENTS.md",
+        "Proposes one verify command and CI running the same commands, without creating them silently",
+        "Proposes a PostToolUse format hook in .claude/settings.json as a diff and never edits settings.local.json",
+        "Report marks config items as 'đọc từ config, chưa chạy' unless actually run"
+      ]
+    },
+    {
+      "name": "superpowers_impeccable_full_wiring",
+      "input": "Repo FE có PRODUCT.md, DESIGN.md, .impeccable/surfaces, docs/superpowers; team dùng Superpowers",
+      "assertions": [
+        "Root workflow names spec/plan locations and the verification command, not a restatement of each skill",
+        "UI order includes surface brief, test-first behavior+a11y, impeccable detect, screenshots, /impeccable critique before review",
+        "API order is spec and JSON contract, failing endpoint test first, verify, then review",
+        "Uses only impeccable commands that exist in command-metadata.json"
+      ]
+    },
+    {
+      "name": "scorer_does_not_flag_routes",
+      "input": "AGENTS.md có `/docs`, `/api`, `/code-review`, `.py` trong backtick và một đường dẫn đã xóa",
+      "assertions": [
+        "Scorer does not report the route, slash command and bare extension tokens",
+        "Scorer still reports the deleted repo path as unverifiable"
+      ]
     }
   ]
 }

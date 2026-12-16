@@ -1,15 +1,57 @@
 {
   "skill": "writing-for-agents",
   "test_cases": [
-    {"input": "tạo AGENTS.md cho repo này", "should_trigger": true},
-    {"input": "audit và chấm điểm các file AGENTS.md hiện có", "should_trigger": true},
-    {"input": "thư mục nào cần AGENTS.md lồng nhau", "should_trigger": true},
-    {"input": "nối AGENTS.md với DESIGN.md của Impeccable cho repo FE", "should_trigger": true},
-    {"input": "CLAUDE.md và AGENTS.md đang lệch nhau, gộp lại", "should_trigger": true},
-    {"input": "viết SKILL.md cho skill mới", "should_trigger": false},
-    {"input": "thêm slash command mới", "should_trigger": false},
-    {"input": "/impeccable document cho dự án", "should_trigger": false},
-    {"input": "sửa bug test flaky ở apps/web", "should_trigger": false},
-    {"input": "viết README cho người dùng cuối", "should_trigger": false}
+    {
+      "input": "tạo AGENTS.md cho repo này",
+      "should_trigger": true
+    },
+    {
+      "input": "audit và chấm điểm các file AGENTS.md hiện có",
+      "should_trigger": true
+    },
+    {
+      "input": "thư mục nào cần AGENTS.md lồng nhau",
+      "should_trigger": true
+    },
+    {
+      "input": "nối AGENTS.md với DESIGN.md của Impeccable cho repo FE",
+      "should_trigger": true
+    },
+    {
+      "input": "CLAUDE.md và AGENTS.md đang lệch nhau, gộp lại",
+      "should_trigger": true
+    },
+    {
+      "input": "viết SKILL.md cho skill mới",
+      "should_trigger": false
+    },
+    {
+      "input": "thêm slash command mới",
+      "should_trigger": false
+    },
+    {
+      "input": "/impeccable document cho dự án",
+      "should_trigger": false
+    },
+    {
+      "input": "sửa bug test flaky ở apps/web",
+      "should_trigger": false
+    },
+    {
+      "input": "viết README cho người dùng cuối",
+      "should_trigger": false
+    },
+    {
+      "input": "viết AGENTS.md riêng cho apps/api (FastAPI) và apps/web, tách phần testing",
+      "should_trigger": true
+    },
+    {
+      "input": "kiểm shim CLAUDE.md, hook format và .claude/rules cho hệ AGENTS.md",
+      "should_trigger": true
+    },
+    {
+      "input": "viết unit test cho endpoint /api/leaderboards",
+      "should_trigger": false
+    }
   ]
 }

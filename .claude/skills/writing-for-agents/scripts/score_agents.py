@@ -11,7 +11,7 @@ Scores existence and structure, not usefulness. A human/agent review pass
 import argparse, fnmatch, json, os, re, sys
 
 SKIP_DIRS = {".git", "node_modules", "dist", "build", ".next", ".turbo", ".venv", "venv",
-             "__pycache__", "coverage", ".vaults", ".cache", "out", "target", ".pnpm-store"}
+             "__pycache__", "coverage", ".cache", "out", "target", ".pnpm-store"}
 SKILL_PARENTS = {".claude", ".agents", ".opencode", ".pi", ".codex", ".cursor"}
 SRC_EXT = {".ts", ".tsx", ".js", ".jsx", ".vue", ".svelte", ".astro", ".py", ".go", ".rs", ".java", ".kt", ".cs", ".css", ".scss"}
 FE_DEPS = {"react", "next", "vue", "nuxt", "svelte", "@sveltejs/kit", "astro", "solid-js", "@angular/core", "vite", "tailwindcss"}
@@ -31,8 +31,9 @@ PATH_EXT = (".md", ".ts", ".tsx", ".js", ".jsx", ".json", ".yml", ".yaml", ".css
 def walk(root):
     for d, dirs, files in os.walk(root):
         rel = os.path.relpath(d, root)
+        # .vaults/skills chứa skill bên thứ ba tải về; phần còn lại của .vaults (reports...) là tài liệu của repo.
         dirs[:] = [x for x in dirs if x not in SKIP_DIRS
-                   and not (x == "skills" and os.path.basename(d) in SKILL_PARENTS)]
+                   and not (x == "skills" and (os.path.basename(d) in SKILL_PARENTS or rel == ".vaults"))]
         yield d, rel, dirs, files
 
 
@@ -140,6 +141,12 @@ def check_ref(tok, adir, root, scripts, targets, allfiles):
         return parts[1] in targets
     if " " in tok or any(c in tok for c in "<>${}|;&"):
         return None
+    if tok.startswith("www."):
+        return None  # tên miền, không phải file
+    if tok in PATH_EXT:
+        return None  # nhắc đến đuôi file (`.py`), không phải đường dẫn
+    if tok.startswith("/") and not tok.endswith(PATH_EXT):
+        return None  # route HTTP (`/api`, `/docs`) hoặc slash command (`/code-review`), không phải file
     t = tok[1:] if tok.startswith("@") and ("." in tok or tok.count("/") > 1 and tok.endswith(PATH_EXT)) else tok
     if t.startswith("@") and "/" in t and not t.endswith(PATH_EXT):
         return None  # npm scope like @acme/ui
@@ -149,7 +156,8 @@ def check_ref(tok, adir, root, scripts, targets, allfiles):
     if not t:
         return None
     for base in (adir, root):
-        if "*" not in t and os.path.exists(os.path.join(base, t)):
+        if "*" not in t and (os.path.exists(os.path.join(base, t))
+                             or (USE_PROPOSED and os.path.exists(os.path.join(base, t) + ".proposed"))):
             return True
     for rp in allfiles:  # relative mention: match by suffix or glob anywhere in the repo
         if "*" in t:
@@ -188,6 +196,8 @@ def main():
             print(f"{v['score']:>3}  {k}  {v}")
 
     allfiles = [os.path.normpath(os.path.join(rel, f)) for _, rel, _, fs in walk(root) for f in fs]
+    if USE_PROPOSED:  # file đề xuất (`x.md.proposed`) coi như đã tồn tại để dòng trỏ tới nó không bị báo sai
+        allfiles += [f[: -len(".proposed")] for f in allfiles if f.endswith(".proposed")]
     files = {}
     for d, rel, _, fs in walk(root):
         if has(fs, "AGENTS.md"):

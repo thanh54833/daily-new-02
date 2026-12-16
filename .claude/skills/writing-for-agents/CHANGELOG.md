@@ -2,6 +2,15 @@
 
 Một file duy nhất cho `.claude/skills/writing-for-agents/`, newest first. Prose tiếng Việt, thuật ngữ kỹ thuật giữ tiếng Anh.
 
+## local-2026-12-16b
+
+- Tách `references/templates.md` thành `templates-root.md`, `templates-api.md`, `templates-web.md`, `templates-testing.md`; thêm `references/config.md` (checklist shim, hook, rules, một cổng verify, CI, ghim toolchain) và `references/native.md` (giai đoạn Superpowers và tình huống Impeccable → chỗ nối trong repo). `SKILL.md` có bảng Templates và quy tắc "một nhà cho mỗi luật"; phần native rút gọn, phần chi tiết chuyển sang `native.md`.
+- Nguồn (baseline từ lần chạy thật trên repo `daily-new`, FastAPI + React): (1) skill chỉ có template FE nên file `apps/api/AGENTS.md` phải tự viết, không có chuẩn backend; (2) không có chỗ cho testing (`templates.md` không nhắc test, `tests/` dưới 7 điểm nên không có file riêng); (3) config chỉ nhắc một lần ở `.claude/rules`, không kiểm shim file lồng, hook, lệnh verify, CI; (4) scorer báo sai 4 token: `/docs`, `/api`, `/code-review`, `.py`, và bỏ qua toàn bộ `.vaults` nên `.vaults/reports/*.md` bị báo "không thể xác minh". Bốn lỗi đầu tái hiện bằng repo giả trước khi sửa (5 error, điểm 83).
+- Sửa `scripts/score_agents.py`: token bắt đầu bằng `/` không có đuôi file và token chỉ là đuôi file không tính là đường dẫn; chỉ bỏ qua `.vaults/skills` thay vì cả `.vaults`. Sau sửa repo giả còn đúng 1 error (đường dẫn đã xóa), điểm 93; `daily-new` với `--use-proposed` đạt 100.
+- Thêm 5 case vào `evals/evals.json` và 3 trigger vào `evals/triggers.json`; thêm 3 mục judgment (13–15) vào `references/rubric.md`.
+
+- REFACTOR sau lượt chạy thử bằng subagent (SKILL.md + templates mới, repo `daily-new` bản sao; điểm 97, còn 9 error): (1) scorer báo sai các dòng trỏ tới `x.md.proposed` → với `--use-proposed` coi file `.proposed` là đã tồn tại; (2) mâu thuẫn "file mới thì Write" và "config thiếu thì không tự tạo" → `.claude/rules/*.md` được ghi như `AGENTS.md` lồng, hook/settings/Makefile/CI chỉ đề xuất; (3) "dòng maintainer" chưa định nghĩa → định nghĩa, thêm ledger cho dòng chuyển file; (4) lệnh "đã chạy thử" đối lập "đọc từ config" → lệnh trong file phải có nguồn trong config, trạng thái chạy thuộc report; (5) delta test chưa có cách đếm; (6) đường dẫn script tương đối → `<thư mục skill>`; (7) `native.md` thiếu nhánh "đã có PRODUCT/DESIGN"; (8) lặp dòng `Verify` ở file lồng được ghi rõ là ngoại lệ chấp nhận. Sau sửa, bản sao còn 3 error, đều ở dòng của maintainer (`specs/`, `plans/`, `app/../data/...`) và được báo cáo thay vì sửa chữ.
+
 ## local-2026-12-16
 
 - Initial release: viết, đặt vị trí, chấm điểm và audit hệ `AGENTS.md` cho repo; tối ưu cho repo FE dùng Impeccable và Superpowers.

@@ -17,6 +17,8 @@ Repo không phải FE: bỏ nhóm `fe_native`, điểm tính lại trên 90 và 
 
 Gotchas là ngoại lệ: tham chiếu trong mục có heading "Gotchas" không bị tính lỗi vì có thể nói về thứ hỏng hoặc chưa có. `--use-proposed` chấm `<file>.proposed` thay cho `<file>`.
 
+Token là route HTTP hoặc slash command (`/api`, `/code-review`: bắt đầu bằng `/`, không có đuôi file) và token chỉ là đuôi file (`.py`) không tính là tham chiếu đường dẫn. `.vaults/skills` bị bỏ qua (skill bên thứ ba), phần còn lại của `.vaults` được quét.
+
 Dòng trong script chỉ chứng minh path hay lệnh **tồn tại**, không chứng minh agent sẽ thấy hay hiểu nó.
 
 ## 2. Checklist judgment (người/agent đọc, mỗi mục pass hoặc sửa)
@@ -35,5 +37,9 @@ Script không bắt được nên phải đọc từng file:
 10. **Scope.** Mọi dòng của file lồng chỉ đúng trong thư mục của nó.
 11. **Conflict.** Hai dòng ở hai file không thể cùng đúng → sửa, hoặc hỏi user nếu cần quyết định chính sách.
 12. **Safe-write.** File có sẵn: có diff được duyệt, rule maintainer còn nguyên chữ (kể cả khi scorer báo lỗi trên dòng đó), ledger đủ.
+
+13. **Một nhà.** Mỗi luật xuất hiện đúng một lần theo bảng Templates: lệnh/workflow ở root, stack ở file lồng, luật sửa file test ở rules testing. Luật testing lặp ở root và file lồng → giữ một chỗ.
+14. **Config.** Đã duyệt `references/config.md`; mục thiếu được đề xuất hoặc ghi "không áp dụng", không tự tạo; mục đã chạy ghi kèm lệnh.
+15. **Nối native.** Superpowers/Impeccable chỉ ghi phần riêng của repo (đường dẫn, lệnh, nhánh), không chép lại nội dung skill.
 
 Một lỗi = một dòng cần sửa. Sửa xong chạy lại cả script lẫn checklist; tối đa 3 lượt, vẫn còn lỗi cần quyết định chính sách → STOP và hỏi user.
