@@ -47,3 +47,4 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 | `secrets.CLOUDFLARE_API_TOKEN`, `secrets.CLOUDFLARE_ACCOUNT_ID` | `deploy` | Đã có trong repo |
 | `secrets.PROJECTS_TOKEN`, `vars.PROJECT_URL` | `add-to-project` | Tuỳ chọn; chưa đặt thì workflow bỏ qua |
 | `vars.ARTIFACT_VIEWER_ENABLED` | `coverage-status`, `test-backend` | `true` để đẩy coverage lên artifact-viewer; mặc định tắt |
+- Repo public nên GitHub chặn `pull_request_target` mặc định (run báo `startup_failure`). Policy Actions "Allow pull_request_target" (Settings → Actions → Policies) mở trigger này riêng cho `detect-conflicts`, `guard-dependencies`, `issue-manager`, `add-to-project`; workflow `pull_request_target` mới phải thêm đường dẫn vào policy này, nếu không sẽ lỗi khởi động.
