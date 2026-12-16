@@ -12,8 +12,8 @@ FastAPI + SQLite, Python ≥3.11 (ghim `.python-version`), quản lý bằng uv.
 
 ## Dữ liệu và secret
 - DB tự tạo ở `apps/api/data/leaderboard.db` (hoặc `LEADERBOARD_DB_PATH`), không commit.
-- Env: `LEADERBOARD_GITHUB_REPOS`, `LEADERBOARD_GITHUB_TOKEN` (tuỳ chọn, thoát giới hạn 60 req/giờ), `LEADERBOARD_ARTIFICIAL_ANALYSIS_API_KEY` (không có thì nguồn tắt), `LEADERBOARD_SCHEDULER_ENABLED`, `LEADERBOARD_INTERVAL_MINUTES_<NGUỒN>`, `CORS_ORIGINS`.
-- Làm mới tay: `curl -X POST localhost:5080/api/leaderboards/<sourceId>/refresh` (chỉ loopback, cách nhau 1 phút, trả 429 kèm `Retry-After`).
+- Env: `LEADERBOARD_GITHUB_REPOS`, `LEADERBOARD_REFRESH_TOKEN`, `LEADERBOARD_GITHUB_TOKEN` (tuỳ chọn, thoát giới hạn 60 req/giờ), `LEADERBOARD_ARTIFICIAL_ANALYSIS_API_KEY` (không có thì nguồn tắt), `LEADERBOARD_SCHEDULER_ENABLED`, `LEADERBOARD_INTERVAL_MINUTES_<NGUỒN>`, `CORS_ORIGINS`.
+- Làm mới tay: `curl -X POST -H "Authorization: Bearer $LEADERBOARD_REFRESH_TOKEN" localhost:5080/api/leaderboards/<sourceId>/refresh` (cần đặt `LEADERBOARD_REFRESH_TOKEN` khi chạy API, không đặt thì luôn 403; cách nhau 1 phút, trả 429 kèm `Retry-After`).
 
 ## Nguồn hiện có
 OpenCode, OpenRouter, OpenRouter Apps (HTML `/apps`), skills.sh (HTML `www.skills.sh`; API JSON cần token Vercel nên không dùng; dòng gộp "+N more" bị bỏ), LMArena (dataset Hugging Face, CC BY 4.0, vì arena.ai bị Cloudflare chặn), GitHub stars, Artificial Analysis (bắt buộc ghi nguồn, chỉ dùng nội bộ).

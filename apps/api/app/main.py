@@ -50,6 +50,7 @@ def create_app(
                 await used_store.close()
 
     app = FastAPI(title="daily-new API", lifespan=lifespan)
+    app.state.refresh_token = settings.refresh_token
     install_problem_handlers(app)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 

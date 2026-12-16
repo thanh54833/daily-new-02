@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-import ipaddress
+import hmac
 import math
-from urllib.parse import urlparse
 
 from fastapi import APIRouter, Request
 
@@ -38,15 +37,13 @@ async def _build_card(svc: Leaderboards, source: LeaderboardSource, board: Board
     )
 
 
-def _is_loopback(host: str | None) -> bool:
-    if host is None:
+def _bearer_ok(request: Request) -> bool:
+    """True chỉ khi đã cấu hình secret và header `Authorization: Bearer <secret>` khớp (so sánh hằng thời gian)."""
+    secret = request.app.state.refresh_token
+    scheme, _, credential = request.headers.get("authorization", "").partition(" ")
+    if not secret or scheme.lower() != "bearer" or not credential:
         return False
-    if host == "localhost":
-        return True
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return False
+    return hmac.compare_digest(credential.encode(), secret.encode())
 
 
 @router.get("", name="ListLeaderboards")
@@ -69,12 +66,8 @@ async def get_leaderboard(source_id: str, board_id: str, request: Request) -> Bo
 @router.post("/{source_id}/refresh", name="RefreshLeaderboardSource")
 async def refresh_source(source_id: str, request: Request) -> RefreshResponse:
     svc = _svc(request)
-    if not _is_loopback(request.client.host if request.client else None):
-        raise ProblemError(403, "Chỉ cho phép gọi từ localhost")
-    # Chặn trang web lạ trong trình duyệt gọi chéo (CORS "simple request" không cần preflight).
-    origin = request.headers.get("origin")
-    if origin is not None and not _is_loopback(urlparse(origin).hostname):
-        raise ProblemError(403, "Origin không được phép")
+    if not _bearer_ok(request):
+        raise ProblemError(403, "Cần Authorization: Bearer <token> hợp lệ")
     source = next((s for s in svc.sources if s.id == source_id), None)
     if source is None:
         raise ProblemError(404, "Không có nguồn này", source_id)

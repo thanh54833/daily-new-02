@@ -24,3 +24,9 @@ def test_env_overrides():
     assert s.github_repos == ("a/b", "c/d")
     assert s.intervals == {"opencode": timedelta(minutes=30)}
     assert s.artificial_analysis_api_key == "k"
+
+
+def test_refresh_token_from_env_and_empty_means_none():
+    assert Settings.from_env({"LEADERBOARD_REFRESH_TOKEN": "abc"}).refresh_token == "abc"
+    assert Settings.from_env({"LEADERBOARD_REFRESH_TOKEN": ""}).refresh_token is None
+    assert Settings.from_env({}).refresh_token is None
