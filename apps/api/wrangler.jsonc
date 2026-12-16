@@ -5,6 +5,8 @@
   "compatibility_flags": ["python_workers"],
   "observability": { "enabled": true },
   // Cron 12 giờ một lần (UTC); mọi nguồn chạy mỗi lần cron nên chu kỳ nguồn = 720 phút (stale sau 24h).
+  // Web tĩnh từ apps/web/dist; chỉ /api/* chạy Worker, còn lại là asset hoặc fallback SPA về index.html.
+  "assets": { "directory": "../web/dist", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
   "triggers": { "crons": ["0 */12 * * *"] },
   "d1_databases": [{ "binding": "DB", "database_name": "daily-new", "migrations_dir": "migrations" }],
   "vars": {
