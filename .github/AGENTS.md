@@ -1,0 +1,30 @@
+# .github
+
+CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm ở `AGENTS.md` gốc; file này chỉ nói cách sửa workflow.
+
+## Map
+| Path | Chứa gì |
+|---|---|
+| `workflows/ci.yml` | Job `api` và `web`; chạy đúng các lệnh của `make verify` |
+| `workflows/zizmor.yml` | Lint workflow; chỉ chạy khi `.github/**` đổi hoặc `workflow_dispatch` |
+| `workflows/codeql.yml` | CodeQL cho `python` và `javascript-typescript`; push/PR lên `main` và lịch thứ Hai hằng tuần |
+| `workflows/detect-conflicts.yml` | Gắn nhãn `conflicts` cho PR xung đột; `pull_request_target`, không checkout code PR |
+| `workflows/guard-dependencies.yml` | Đóng PR của người ngoài sửa `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`; cho qua chủ repo và `dependabot[bot]` |
+| `workflows/issue-manager.yml` | Tự đóng issue/PR theo nhãn; chỉ chạy khi `repository_owner` là `thanh54833` |
+| `workflows/add-to-project.yml` | Thêm issue/PR vào project board; bỏ qua khi `vars.PROJECT_URL` rỗng (hiện chưa có board) |
+| `dependabot.yml` | Ba ecosystem: `github-actions`, `npm` (`/apps/web`), `uv` (`/apps/api`) |
+
+## Khi sửa workflow
+- Ghim mọi `uses:` theo SHA đầy đủ kèm comment phiên bản (`# v7.0.1`); lấy SHA bằng `gh api repos/<owner>/<repo>/commits/<tag> -q .sha`. Dependabot cập nhật cả SHA lẫn comment.
+- Đặt `permissions: {}` ở cấp workflow, rồi cấp quyền tối thiểu ở từng job (`contents: read`; chỉ CodeQL thêm `security-events: write`).
+- Mọi bước checkout có `persist-credentials: false`.
+- Đặt `timeout-minutes` cho mọi job.
+- Sửa lệnh trong `ci.yml` thì sửa cả `make verify` (`Makefile`) trong cùng commit; hai bên phải giống nhau.
+- Sửa bất kỳ file nào trong `.github/**` sẽ kích hoạt zizmor; xem kết quả bằng `gh run list --workflow=zizmor`.
+- Chạy tay một workflow bằng `gh workflow run <tên>`; chỉ workflow có `workflow_dispatch` mới chạy được.
+
+## Gotchas
+- Nhánh mặc định là `main`; CodeQL chỉ chạy trên `main`, còn CI chạy ở mọi nhánh.
+- Dependabot đặt `cooldown` 7 ngày và gom bản minor/patch thành một PR; PR bump lớn (vd `vitest` 5) có thể kéo theo PR khác lỗi `npm ci` vì peer dependency, nên gộp theo thứ tự.
+- Python và Node ghim ở `apps/api/.python-version` và `apps/web/.nvmrc`; workflow đọc đúng hai file này, không ghi số phiên bản trong YAML.
+- Workflow `pull_request_target` và `workflow_run` chỉ chạy từ file đã nằm trên `main`; kiểm thật sau khi merge, trước đó chỉ có zizmor.
