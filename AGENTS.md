@@ -10,17 +10,19 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 | `.impeccable/surfaces/` | Brief giao diện từng trang (hiện có `leaderboards.md`) |
 | `PRODUCT.md` | Impeccable: người dùng, mục đích, ràng buộc sản phẩm |
 | `DESIGN.md` | Impeccable: token màu/typography và luật thiết kế |
-| `docs/superpowers/` | Spec (`specs/`) và plan (`plans/`) của từng feature |
-| `.vaults/reports` | Báo cáo best practice làm cơ sở cho quy ước; workflow agent: `agent-workflow-current-stack-2026.md` |
+| `docs/superpowers/specs/`, `docs/superpowers/plans/` | Spec và plan từng feature. Hiện trạng leaderboard: `docs/superpowers/specs/2026-12-16-leaderboard-hub-as-built.md` |
+| `.vaults/reports/` | Báo cáo best practice làm cơ sở cho quy ước; workflow agent: `.vaults/reports/agent-workflow-current-stack-2026.md` |
+| `.github/workflows/` | `ci.yml` (chạy đúng các lệnh của `make verify`), `zizmor.yml` (lint workflow); `.github/dependabot.yml` |
 | `Makefile` | `make dev`, `make verify`, `make kills`, `make pc` (= `git add -A` + commit + push) |
 
 ## Commands
-- **`make verify`** chạy mọi check của cả hai app (CI chạy đúng các lệnh này). `make verify-api` / `make verify-web` chạy riêng.
-- API (trong `apps/api`): `uv run ruff check`, `uv run pytest`.
-- Web (trong `apps/web`): `npm run lint`, `npm test`, `npm run build`, `npm run design:check` (impeccable ghim ở devDependencies; chỉ quét regex nên là mức tối thiểu, không thay screenshot).
+- **`make verify`** chạy mọi check của cả hai app; `make verify-api` / `make verify-web` chạy riêng.
+- API (trong `apps/api`): `uv run ruff check`, `uv run ruff format --check`, `uv run pytest`.
+- Web (trong `apps/web`): `npm run lint`, `npm test`, `npm run build`, `npm run design:check` (quét regex, mức tối thiểu, không thay screenshot).
 - Báo xong chỉ khi lệnh verify của app đã sửa chạy xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
-- Design check đầy đủ: `npx impeccable detect http://localhost:5173` khi dev server chạy.
-- `make dev` chạy API (cổng 5080) + web (5173, proxy `/api`); đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`. `make kills` dừng tiến trình trên các cổng dev.
+- Design check đầy đủ khi dev server chạy: `npx impeccable detect http://localhost:5173`.
+- `make dev` chạy API (cổng 5080) + web (5173, Vite proxy tới API); đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`. `make kills` dừng tiến trình trên các cổng dev.
+- Python ghim ở `apps/api/.python-version`, Node ở `apps/web/.nvmrc`; CI đọc đúng hai file này.
 
 ## Design
 - Trước mọi thay đổi UI, đọc `PRODUCT.md` và `DESIGN.md`.
@@ -28,18 +30,20 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 - Trang mới cần brief trước khi code (`/impeccable shape`, lưu ở `.impeccable/surfaces/`).
 
 ## Feature workflow (Superpowers)
-brainstorming → writing-plans → test-driven-development → verification-before-completion → requesting-code-review. Spec lưu ở `docs/superpowers/specs/`, plan ở `docs/superpowers/plans/`. Việc nhiều bước: vào plan mode trước khi code.
-- UI: brainstorming nêu mode và state (loading/empty/error/disabled); plan nêu component dùng lại và token; test hành vi + a11y trước; trước review chạy design check, screenshot mobile + desktop, `/impeccable critique`.
+brainstorming → writing-plans → test-driven-development → verification-before-completion → requesting-code-review. Việc nhiều bước: vào plan mode trước khi code.
+- UI: brainstorming nêu mode và state (loading/empty/error/disabled); plan nêu component dùng lại và token; test hành vi + a11y trước; trước review chạy `npm run design:check`, screenshot mobile + desktop, `/impeccable critique`.
 - API: viết test endpoint (`TestClient`, nguồn giả) trước, rồi mới thêm slice.
-- Review bằng agent không thấy cuộc trò chuyện (`/code-review`), không tự duyệt diff của chính mình.
+- Review bằng agent không thấy cuộc trò chuyện (skill `code-review`), không tự duyệt diff của chính mình.
 
 ## Hợp đồng API ↔ web
-- Hình JSON của `/api/leaderboards` là hợp đồng: schema ở `apps/api/app/leaderboards/schemas.py`, kiểu TS ở `apps/web/src/features/leaderboards/useLeaderboards.ts`, test `test_card_json_shape_matches_web_contract`. Đổi một phía phải đổi cả hai và cập nhật test.
+- Hình JSON của danh sách leaderboard là hợp đồng: schema ở `apps/api/app/leaderboards/schemas.py`, kiểu TS ở `apps/web/src/features/leaderboards/useLeaderboards.ts`, test `test_card_json_shape_matches_web_contract`. Đổi một phía phải đổi cả hai và cập nhật test.
 
 ## Conventions
-- Secret ở biến môi trường (xem `apps/api/app/config.py`), không commit; `*.db` đã gitignore.
-- Chỉ ghi vào file này những gì agent không tự suy ra được từ code. Lệnh nào ghi ở đây phải đã chạy thử.
+- Secret ở biến môi trường (tên trong `apps/api/app/config.py`), không commit; `*.db` đã gitignore.
+- Hook ở `.claude/settings.json` tự chạy `ruff format` sau mỗi lần sửa file Python.
+- Chỉ ghi vào AGENTS.md những gì agent không tự suy ra được từ code. Lệnh nào ghi ở đây phải đã chạy thử.
 
 ## Gotchas
-- Spec migration sang Cloudflare (`docs/superpowers/specs/2026-12-16-fastapi-cloudflare-migration-design.md`) còn các cổng quyết định mở: phần deploy chưa làm, API hiện chạy local với SQLite. Đừng thêm code theo Workers/D1 khi chưa có plan được duyệt.
-- API .NET cũ đã bị xoá; nếu gặp tham chiếu `dotnet`, `Directory.Packages.props`, `ApiFactory` trong docs cũ thì đó là tàn dư.
+- Remote chỉ có nhánh `feat/ui-redesign` (mặc định), chưa có `main`; CI chạy khi push ở mọi nhánh nên không cần PR để thấy kết quả.
+- Spec migration Cloudflare (`docs/superpowers/specs/2026-12-16-fastapi-cloudflare-migration-design.md`) còn các cổng quyết định mở; phần deploy chưa làm, API hiện chạy local với SQLite. Chưa thêm code theo Workers/D1 khi chưa có plan được duyệt.
+- `.vaults/reports/dotnet-best-practices-2026.md` và `docs/superpowers/specs/2026-12-16-leaderboard-hub-design.md` mô tả stack .NET cũ; hiện trạng lấy từ spec as-built.
