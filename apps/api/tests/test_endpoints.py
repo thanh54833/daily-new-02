@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.leaderboards.models import BoardResult
-from app.leaderboards.store import SnapshotStore
+from app.leaderboards.store import SqliteSnapshotStore
 from app.main import create_app
 
 from .fakes import FakeSource, entry
@@ -23,7 +23,7 @@ def source():
 
 @pytest.fixture
 def client(source, clock):
-    app = create_app(Settings(scheduler_enabled=False), sources=[source], store=SnapshotStore(":memory:"), clock=clock)
+    app = create_app(Settings(scheduler_enabled=False), sources=[source], store=SqliteSnapshotStore(":memory:"), clock=clock)
     with TestClient(app, client=("127.0.0.1", 5000)) as c:
         c.app_state = app.state
         yield c
@@ -98,7 +98,7 @@ def test_refresh_response_contains_boards(client):
 
 
 def test_refresh_rejects_non_loopback_client(source, clock):
-    app = create_app(Settings(scheduler_enabled=False), sources=[source], store=SnapshotStore(":memory:"), clock=clock)
+    app = create_app(Settings(scheduler_enabled=False), sources=[source], store=SqliteSnapshotStore(":memory:"), clock=clock)
     with TestClient(app, client=("203.0.113.9", 5000)) as c:
         assert c.post("/api/leaderboards/fake/refresh").status_code == 403
 
@@ -121,7 +121,7 @@ def test_unhandled_exception_is_problem_500(source, clock):
             super().__init__()
             self.boards = None  # làm danh sách thẻ nổ
 
-    app = create_app(Settings(scheduler_enabled=False), sources=[Boom()], store=SnapshotStore(":memory:"), clock=clock)
+    app = create_app(Settings(scheduler_enabled=False), sources=[Boom()], store=SqliteSnapshotStore(":memory:"), clock=clock)
     with TestClient(app, raise_server_exceptions=False) as c:
         r = c.get("/api/leaderboards")
     assert r.status_code == 500

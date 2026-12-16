@@ -19,7 +19,7 @@ from .cooldown import RefreshCooldown
 from .models import LeaderboardSource
 from .runner import IngestionRunner
 from .scheduler import LeaderboardScheduler
-from .store import SnapshotStore
+from .store_protocol import SnapshotStore
 
 
 def utc_now() -> datetime:
@@ -61,4 +61,6 @@ class Leaderboards:
         cls, sources: Sequence[LeaderboardSource], store: SnapshotStore, clock: Callable[[], datetime] = utc_now
     ) -> Leaderboards:
         runner = IngestionRunner(store, clock)
-        return cls(sources, store, runner, RefreshCooldown(clock), LeaderboardScheduler(sources, runner, store, clock), clock)
+        return cls(
+            sources, store, runner, RefreshCooldown(store, clock), LeaderboardScheduler(sources, runner, store, clock), clock
+        )
