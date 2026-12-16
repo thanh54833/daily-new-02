@@ -1,0 +1,9 @@
+# Ghi đè khi deploy: `docker compose -f compose.yml -f compose.deploy.yml up -d`.
+services:
+  api:
+    restart: unless-stopped
+    ports: !reset []
+  web:
+    restart: unless-stopped
+    ports: !override
+      - "80:80"

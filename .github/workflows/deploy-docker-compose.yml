@@ -1,0 +1,25 @@
+name: Deploy with Docker Compose
+
+# Chỉ chạy tay và cần self-hosted runner; repo chưa có runner nên workflow ngủ tới khi có.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-docker-compose
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository_owner == 'thanh54833'
+    runs-on: self-hosted # zizmor: ignore[self-hosted-runner] -- deploy lên máy của chủ repo, chỉ chạy tay
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose -f compose.yml -f compose.deploy.yml build
+      - run: docker compose -f compose.yml -f compose.deploy.yml up -d

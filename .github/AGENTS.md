@@ -13,6 +13,8 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 | `workflows/pre-commit.yml` | Chạy `uvx prek run --all-files` trên PR (cấu hình ở `.pre-commit-config.yaml`; typos cho tiếng Việt ở `_typos.toml`) |
 | `workflows/bump-pre-commit-hooks.yml` | Hằng tháng nâng hook và mở PR; cần secret `PR_TOKEN`, thiếu thì job báo lỗi |
 | `workflows/playwright.yml` | E2E Playwright cho `apps/web` với API giả; chỉ chạy khi `apps/**` đổi (hoặc chạy tay) |
+| `workflows/test-docker-compose.yml` | Build `compose.yml`, `up --wait`, `curl` API (`/health`) và web (`:8080`, proxy `/api`) |
+| `workflows/deploy-docker-compose.yml` | Chỉ chạy tay, cần self-hosted runner (repo chưa có, workflow ngủ); dùng `compose.deploy.yml` |
 | `workflows/detect-conflicts.yml` | Gắn nhãn `conflicts` cho PR xung đột; `pull_request_target`, không checkout code PR |
 | `workflows/guard-dependencies.yml` | Đóng PR của người ngoài sửa `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`; cho qua chủ repo và `dependabot[bot]` |
 | `workflows/issue-manager.yml` | Tự đóng issue/PR theo nhãn; chỉ chạy khi `repository_owner` là `thanh54833` |
