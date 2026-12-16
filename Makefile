@@ -4,7 +4,7 @@ WEB_PORT ?= 5173
 VITE_FLAGS ?=
 KILL_PORTS ?= $(API_PORT) $(WEB_PORT) 5090 5174
 
-.PHONY: pc dev kills
+.PHONY: pc dev kills verify verify-api verify-web
 pc:
 	git add -A
 	git commit -m "$(MSG)"
@@ -39,3 +39,12 @@ kills:
 			echo "Cổng $$p: trống"; \
 		fi; \
 	done
+
+# Định nghĩa "xong": đúng các lệnh CI chạy. verify-api / verify-web chạy riêng từng app.
+verify: verify-api verify-web
+
+verify-api:
+	cd apps/api && uv run ruff check && uv run ruff format --check && uv run pytest -q
+
+verify-web:
+	cd apps/web && npm run lint && npm test && npm run build
