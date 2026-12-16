@@ -8,6 +8,7 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-install-project
 
 COPY app ./app
+COPY migrations ./migrations
 
 ENV LEADERBOARD_DB_PATH=/data/leaderboard.db
 VOLUME /data
