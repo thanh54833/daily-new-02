@@ -47,4 +47,4 @@ verify-api:
 	cd apps/api && uv run ruff check && uv run ruff format --check && uv run pytest -q
 
 verify-web:
-	cd apps/web && npm run lint && npm test && npm run build
+	cd apps/web && npm run lint && npm test && npm run build && npm run design:check

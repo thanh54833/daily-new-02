@@ -17,9 +17,9 @@ Monorepo: FastAPI (`apps/api`, Python/uv) + React 19/Vite SPA (`apps/web`). Tran
 ## Commands
 - **`make verify`** chạy mọi check của cả hai app (CI chạy đúng các lệnh này). `make verify-api` / `make verify-web` chạy riêng.
 - API (trong `apps/api`): `uv run ruff check`, `uv run pytest`.
-- Web (trong `apps/web`): `npm run lint`, `npm test`, `npm run build`.
+- Web (trong `apps/web`): `npm run lint`, `npm test`, `npm run build`, `npm run design:check` (impeccable ghim ở devDependencies; chỉ quét regex nên là mức tối thiểu, không thay screenshot).
 - Báo xong chỉ khi lệnh verify của app đã sửa chạy xanh và đã đọc output; dẫn lệnh và kết quả làm bằng chứng.
-- Design check: `npx impeccable detect apps/web/src`.
+- Design check đầy đủ: `npx impeccable detect http://localhost:5173` khi dev server chạy.
 - `make dev` chạy API (cổng 5080) + web (5173, proxy `/api`); đổi cổng: `API_PORT`/`WEB_PORT`, bỏ khoá Vite: `VITE_FLAGS=--bypass-lock`. `make kills` dừng tiến trình trên các cổng dev.
 
 ## Design
