@@ -2,10 +2,9 @@
 name = "api"
 version = "0.1.0"
 description = "daily-new API (FastAPI)"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
-    "uvicorn[standard]>=0.30",
     "httpx>=0.27",
     "beautifulsoup4>=4.12",
 ]
@@ -16,7 +15,16 @@ dev = [
     "pytest>=8",
     "pytest-asyncio>=0.24",
     "ruff>=0.6",
+    "workers-py>=1.17.10",
+    "workers-runtime-sdk>=1.9.7",
 ]
+# Server ASGI cho chạy cục bộ và Docker; không đưa vào `dependencies` vì Worker vendor mọi dependency (httptools không có wheel Pyodide).
+server = [
+    "uvicorn[standard]>=0.30",
+]
+
+[tool.uv]
+default-groups = ["dev", "server"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -26,7 +34,7 @@ filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 130
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC", "SIM", "RUF"]

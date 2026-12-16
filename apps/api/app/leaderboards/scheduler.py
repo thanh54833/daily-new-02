@@ -8,10 +8,10 @@ from datetime import datetime, timedelta
 
 from .models import LeaderboardSource
 from .runner import IngestionRunner
-from .store import SnapshotStore
+from .store_protocol import SnapshotStore
+from .tick import run_due
 
 log = logging.getLogger(__name__)
-RETENTION = timedelta(days=30)
 TICK_EVERY = 60.0
 
 
@@ -48,8 +48,4 @@ class LeaderboardScheduler:
 
     async def tick(self) -> None:
         """Một vòng: lấy các nguồn đã đến hạn rồi dọn snapshot quá hạn lưu."""
-        for source in self._sources:
-            last = self._store.last_fetch(source.id)
-            if last is None or self._clock() - last >= source.interval:
-                await self._runner.run(source)
-        self._store.prune(self._clock() - RETENTION)
+        await run_due(self._sources, self._runner, self._store, self._clock(), slack=timedelta(0))

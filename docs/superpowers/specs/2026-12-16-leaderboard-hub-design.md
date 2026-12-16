@@ -1,6 +1,6 @@
 # Leaderboard Hub — thiết kế
 
-Ngày: 2026-12-16 · Trạng thái: chờ duyệt
+Ngày: 2026-12-16 · Trạng thái: chờ duyệt. **Bị thay thế một phần** bởi `2026-12-16-fastapi-cloudflare-migration-design.md`: hosting (Cloudflare Worker + D1 + Cron thay cho local/SQLite/`BackgroundService`) và endpoint refresh (bearer token thay cho chỉ localhost).
 
 ## Ý định và lý do
 Một nơi duy nhất để **xem nhanh** các bảng xếp hạng/leaderboard AI và dev (model, mức dùng, repo star). Sau này sẽ gom thêm **tin tức** và nhiều loại nguồn khác. Người dùng: chỉ chủ repo, chạy local, không đăng nhập. Vì nguồn sẽ tăng dần, tiêu chí thiết kế số một là **thêm một nguồn mới phải rẻ**.

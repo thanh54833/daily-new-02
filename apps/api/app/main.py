@@ -12,7 +12,8 @@ from .config import Settings
 from .leaderboards import endpoints as leaderboard_endpoints
 from .leaderboards.models import LeaderboardSource
 from .leaderboards.services import Leaderboards, build_sources, make_http_client, utc_now
-from .leaderboards.store import SnapshotStore
+from .leaderboards.store import SqliteSnapshotStore
+from .leaderboards.store_protocol import SnapshotStore
 from .problem import install_problem_handlers
 
 
@@ -30,7 +31,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         nonlocal http
-        used_store = store or SnapshotStore(settings.db_path)
+        used_store = store or SqliteSnapshotStore(settings.db_path)
         used_sources = sources
         if used_sources is None:
             http = make_http_client()
@@ -46,9 +47,10 @@ def create_app(
             if http is not None:
                 await http.aclose()
             if store is None:
-                used_store.close()
+                await used_store.close()
 
     app = FastAPI(title="daily-new API", lifespan=lifespan)
+    app.state.refresh_token = settings.refresh_token
     install_problem_handlers(app)
     app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["*"], allow_headers=["*"])
 

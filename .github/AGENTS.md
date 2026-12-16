@@ -17,7 +17,7 @@ CI, lint workflow, quét mã và Dependabot. Lệnh kiểm tra của app nằm �
 | `workflows/deploy-docker-compose.yml` | Chỉ chạy tay, cần self-hosted runner (repo chưa có, workflow ngủ); dùng `compose.deploy.yml` |
 | `workflows/prepare-release.yml` | Chạy tay: tăng phiên bản trong `release-notes.md` và mở PR nhãn `release`; cần secret `PR_TOKEN` |
 | `workflows/create-draft-release.yml` | PR nhãn `release` merge xong thì tạo draft release từ `release-notes.md` |
-| `workflows/deploy.yml` | Deploy API lên Cloudflare bằng `wrangler-action`; chỉ chạy tay, báo lỗi nếu chưa có `apps/api/wrangler.jsonc` (nhánh `feat/cloudflare-deploy` chưa merge). Không thêm trigger `push` khi chưa được phép deploy |
+| `workflows/deploy.yml` | Deploy lên Cloudflare (Worker + D1 + web tĩnh) khi push `main` hoặc chạy tay từ `main`; chạy lại lint/test/build rồi stage (`apps/api/scripts/stage-worker.sh`), tạo D1 nếu thiếu, áp migration, `pywrangler deploy`. Token Cloudflare chỉ ở ba bước wrangler. Merge vào `main` = deploy thật |
 | `workflows/detect-conflicts.yml` | Gắn nhãn `conflicts` cho PR xung đột; `pull_request_target`, không checkout code PR |
 | `workflows/guard-dependencies.yml` | Đóng PR của người ngoài sửa `pyproject.toml`, `uv.lock`, `package.json`, `package-lock.json`; cho qua chủ repo và `dependabot[bot]` |
 | `workflows/issue-manager.yml` | Tự đóng issue/PR theo nhãn; chỉ chạy khi `repository_owner` là `thanh54833` |

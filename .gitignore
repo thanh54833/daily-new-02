@@ -21,3 +21,6 @@ htmlcov/
 apps/web/playwright-report/
 __pycache__/
 *.pyc
+
+# Stage của make dev-worker
+.worker-stage/

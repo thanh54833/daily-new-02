@@ -82,7 +82,14 @@ class ArenaSource:
     async def _get_with_retry(self, url: str) -> str:
         attempt = 0
         while True:
-            res = await self._http.get(url)
+            try:
+                res = await self._http.get(url)
+            except Exception:  # timeout/lỗi mạng (kiểu ngoại lệ phụ thuộc client: httpx hay fetch của Workers)
+                if attempt >= 1:
+                    raise
+                attempt += 1
+                await asyncio.sleep(self.retry_delay)
+                continue
             if res.is_success:
                 return res.text
             if attempt >= 1 or res.status_code < 500:

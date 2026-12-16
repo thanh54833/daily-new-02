@@ -6,6 +6,8 @@ from pathlib import Path
 import httpx
 import pytest
 
+from app.leaderboards.store import SqliteSnapshotStore
+
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
@@ -31,3 +33,10 @@ class Clock:
 @pytest.fixture
 def clock() -> Clock:
     return Clock()
+
+
+@pytest.fixture
+async def store():
+    s = SqliteSnapshotStore(":memory:")
+    yield s
+    await s.close()

@@ -1,6 +1,6 @@
 # Chuyển API leaderboard sang FastAPI trên Cloudflare — thiết kế
 
-Ngày: 2026-12-16 · Trạng thái: chờ duyệt. **Cập nhật:** bước port FastAPI chạy local (SQLite, scheduler nền) đã làm xong và `apps/api` .NET đã bị xoá; phần Cloudflare (Workers/D1/Cron) vẫn chưa làm và các cổng quyết định bên dưới còn mở.
+Ngày: 2026-12-16 · Trạng thái: các cổng quyết định đã chốt; code Worker/D1/cron đã viết theo plan `2026-12-16-cloudflare-deploy.md`, chờ deploy production. **Cập nhật:** bước port FastAPI chạy local (SQLite, scheduler nền) đã làm xong và `apps/api` .NET đã bị xoá; phần Cloudflare (Workers/D1/Cron) vẫn chưa làm; các cổng quyết định đã chốt (xem mục Cổng quyết định).
 
 ## Ý định và lý do
 Chạy **toàn bộ app (web + API + lịch lấy dữ liệu) trên Cloudflare**, rẻ và ít vận hành, thay vì giữ API .NET cần một máy chủ chạy liên tục và một đĩa bền cho SQLite. Người dùng muốn FastAPI (Python) cho API. Đây là thay đổi kiến trúc hosting; **sản phẩm giữ nguyên**: cùng trang leaderboard, cùng nguồn, cùng hành vi.
@@ -62,7 +62,7 @@ Người dùng: chủ repo (spec gốc: chạy local, một người dùng). Vi�
 - Thư mục tạm `apps/api-py`; sau khi cắt có thể đổi thành `apps/api`.
 - **Refresh tay:** vì không còn "localhost", endpoint yêu cầu header bearer với secret `REFRESH_TOKEN` (Worker secret). Giữ cooldown 1 phút mỗi nguồn nhưng lưu ở D1 (Worker không giữ trạng thái trong bộ nhớ). Không có secret thì refresh trả 403.
 - **Chống chạy trùng:** thay semaphore trong bộ nhớ bằng một "lease" ngắn hạn (dòng có `locked_until`) trong D1.
-- **Lịch:** một Cron Trigger mỗi 15 phút (thay vòng tick 1 phút của .NET); mỗi lần chỉ chạy nguồn đã đến hạn theo `interval`, rồi prune. Lần đầu (chưa có snapshot) nguồn chạy ngay ở tick kế tiếp; thêm `POST refresh` để kích tay.
+- **Lịch:** một Cron Trigger **mỗi 12 giờ** (`0 */12 * * *`, người dùng chốt 2026-12-16); mỗi lần chạy các nguồn đã đến hạn theo `interval` (có sai số bù 5 phút vì lần chạy trước ghi giờ muộn hơn giờ cron vài giây), rồi prune. Chưa có snapshot thì nguồn chạy ở lần cron kế tiếp; dùng `POST refresh` để kích tay ngay sau deploy.
 - **Thời gian:** lưu `fetched_at` dạng epoch mili giây UTC (số nguyên) để sắp xếp được trong SQLite/D1.
 - **Giao dịch ghi:** dùng `batch` của D1 khi ghi nhiều dòng entry để giảm số truy vấn (giới hạn truy vấn mỗi lần gọi cần kiểm).
 - **Parse HTML:** bắt đầu bằng BeautifulSoup + `html.parser`; nếu CPU quá cao thì thử `lxml` (nếu có wheel Pyodide) hoặc cách trích tối giản (regex/chuỗi) cho từng nguồn, miễn vẫn kiểm tiêu đề cột/số dòng như hiện tại.
@@ -72,15 +72,14 @@ Người dùng: chủ repo (spec gốc: chạy local, một người dùng). Vi�
 
 ## Quyết định bổ sung sau builder check (lựa chọn của tác giả spec)
 - **Header refresh:** `Authorization: Bearer <REFRESH_TOKEN>`. Web không gọi refresh nên không bị ảnh hưởng.
-- **Stale không phụ thuộc nhịp cron:** ngưỡng stale vẫn là 2× chu kỳ của nguồn (như `BoardStatus.Compute`), tính từ `fetched_at`; đổi tick từ 1 phút sang 15 phút chỉ làm lần lấy trễ tối đa 15 phút, chưa đủ để chạm ngưỡng (nhỏ nhất là 2×3h). Retention 30 ngày không đổi.
-- **Cron 15 phút:** chấp nhận được với chu kỳ 3h/6h. Mỗi tick chỉ chạy nguồn đến hạn; nếu một tick gom nhiều nguồn vượt CPU hoặc số truy vấn, plan được phép tách thành nhiều lần gọi (mỗi tick một nguồn đến hạn). Giới hạn cron/CPU/truy vấn phải kiểm trên docs chính thức khi lập plan.
+- **Stale phụ thuộc nhịp cron:** ngưỡng stale vẫn là 2× chu kỳ của nguồn (như `BoardStatus.Compute`), tính từ `fetched_at`. Vì cron chỉ chạy 12 giờ một lần, **chu kỳ mọi nguồn trên Worker đặt 12h** (biến `LEADERBOARD_INTERVAL_MINUTES_<NGUỒN>=720` trong wrangler `vars`; mặc định cục bộ 3h/6h giữ nguyên). Khi đó stale sau 24h. Nếu để 3h/6h thì thẻ sẽ hiện stale giữa hai lần cron. Retention 30 ngày không đổi.
+- **Cron 12 giờ:** dữ liệu tối đa cũ 12h, đủ cho bảng xếp hạng. Mỗi lần cron chạy toàn bộ nguồn đến hạn trong một lần gọi; nếu vượt CPU hoặc số truy vấn thì tách (mỗi lần gọi một nhóm nguồn). Giới hạn cron/CPU/truy vấn phải kiểm trên docs chính thức khi lập plan.
 - **Arena và GitHub:** Python dùng cùng URL/endpoint và cách xác thực như `ArenaSource.cs` và `GitHubStarsSource.cs` hiện tại (builder đọc code .NET). Token GitHub là tùy chọn như bản .NET. Rủi ro IP dùng chung của Cloudflare với rate limit GitHub và chặn của Arena là ẩn số thật, xử lý bằng cổng kiểm ở mục dưới.
 
-## Cổng quyết định (chờ người dùng xác nhận)
-Hai điểm dưới đây chưa có câu trả lời; plan chưa được khóa cho tới khi người dùng chọn.
-1. **Deploy sớm để đo:** có cho phép một lần deploy thử bỏ đi lên Cloudflare (bằng tài khoản/token của chủ repo, do chủ repo tự cấp) **trước khi** port đủ 5 nguồn, để đo CPU thực và kiểm từng nguồn có lấy được từ IP của Worker không? Nếu không, việc đo dời về cuối và rủi ro bỏ cả bản port.
-2. **Nếu vượt giới hạn CPU gói Paid:** chấp nhận lùi sang B (Hono/TypeScript), hay Python là yêu cầu cứng?
-3. **Cắt .NET khi có nguồn bị chặn:** nếu một nguồn không lấy được từ Worker, có cho cắt .NET với nguồn đó ở trạng thái lỗi (hiện lỗi trên thẻ), hay phải đủ 5 nguồn?
+## Cổng quyết định (đã chốt 2026-12-16)
+1. **Deploy sớm để đo: CÓ.** Cho phép deploy thử bỏ đi lên Cloudflare trước khi port đủ 5 nguồn, dùng `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` trong GitHub Secrets, để đo CPU thực và kiểm từng nguồn có lấy được từ IP của Worker không.
+2. **Nếu vượt giới hạn CPU gói Paid: lùi sang B (Hono/TypeScript).** Python không phải yêu cầu cứng.
+3. **Nguồn bị chặn từ Worker: cho phép** để nguồn đó ở trạng thái lỗi (hiện lỗi trên thẻ), không cần đủ 5 nguồn. (.NET đã bị xoá nên nghĩa là: không chặn việc cắt chuyển.)
 
 ## Tiêu chí hoàn thành
 - Với cùng fixture, từng parser Python ra cùng entry (rank, name, value, unit, extra) như parser .NET; test pytest chạy xanh.

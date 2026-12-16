@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.leaderboards.models import BoardResult
-from app.leaderboards.store import SnapshotStore
+from app.leaderboards.store import SqliteSnapshotStore
 from app.main import create_app
 
 from .fakes import FakeSource, entry
@@ -21,11 +21,19 @@ def source():
     return s
 
 
+TOKEN = "s3cret-token"
+
+
+def make_client(source, clock, *, refresh_token=TOKEN, headers=None):
+    settings = Settings(scheduler_enabled=False, refresh_token=refresh_token)
+    app = create_app(settings, sources=[source], store=SqliteSnapshotStore(":memory:"), clock=clock)
+    return TestClient(app, headers=headers)
+
+
 @pytest.fixture
 def client(source, clock):
-    app = create_app(Settings(scheduler_enabled=False), sources=[source], store=SnapshotStore(":memory:"), clock=clock)
-    with TestClient(app, client=("127.0.0.1", 5000)) as c:
-        c.app_state = app.state
+    """Client đã gửi bearer token đúng (dùng cho refresh)."""
+    with make_client(source, clock, headers={"Authorization": f"Bearer {TOKEN}"}) as c:
         yield c
 
 
@@ -97,17 +105,37 @@ def test_refresh_response_contains_boards(client):
     assert [b["key"] for b in body["boards"]] == ["fake/a", "fake/b"]
 
 
-def test_refresh_rejects_non_loopback_client(source, clock):
-    app = create_app(Settings(scheduler_enabled=False), sources=[source], store=SnapshotStore(":memory:"), clock=clock)
-    with TestClient(app, client=("203.0.113.9", 5000)) as c:
+def test_refresh_403_when_no_secret_configured(source, clock):
+    with make_client(source, clock, refresh_token=None, headers={"Authorization": f"Bearer {TOKEN}"}) as c:
+        r = c.post("/api/leaderboards/fake/refresh")
+    assert r.status_code == 403
+    assert r.headers["content-type"].startswith("application/problem+json")
+
+
+def test_refresh_403_without_header(source, clock):
+    with make_client(source, clock) as c:
         assert c.post("/api/leaderboards/fake/refresh").status_code == 403
 
 
-def test_refresh_rejects_foreign_origin(client):
-    r = client.post("/api/leaderboards/fake/refresh", headers={"Origin": "https://evil.example"})
-    assert r.status_code == 403
-    ok = client.post("/api/leaderboards/fake/refresh", headers={"Origin": "http://localhost:5173"})
-    assert ok.status_code == 200
+def test_refresh_403_wrong_token(source, clock):
+    with make_client(source, clock, headers={"Authorization": "Bearer nope"}) as c:
+        assert c.post("/api/leaderboards/fake/refresh").status_code == 403
+
+
+@pytest.mark.parametrize("header", ["Bearer ", "Bearer", "Basic " + TOKEN, TOKEN])
+def test_refresh_403_for_malformed_authorization(source, clock, header):
+    with make_client(source, clock, headers={"Authorization": header}) as c:
+        assert c.post("/api/leaderboards/fake/refresh").status_code == 403
+
+
+def test_refresh_empty_bearer_never_passes_when_secret_is_empty(source, clock):
+    with make_client(source, clock, refresh_token="", headers={"Authorization": "Bearer "}) as c:
+        assert c.post("/api/leaderboards/fake/refresh").status_code == 403
+
+
+def test_refresh_unknown_source_without_token_is_403_not_404(source, clock):
+    with make_client(source, clock) as c:
+        assert c.post("/api/leaderboards/nope/refresh").status_code == 403
 
 
 def test_ping_and_health(client):
@@ -121,7 +149,7 @@ def test_unhandled_exception_is_problem_500(source, clock):
             super().__init__()
             self.boards = None  # làm danh sách thẻ nổ
 
-    app = create_app(Settings(scheduler_enabled=False), sources=[Boom()], store=SnapshotStore(":memory:"), clock=clock)
+    app = create_app(Settings(scheduler_enabled=False), sources=[Boom()], store=SqliteSnapshotStore(":memory:"), clock=clock)
     with TestClient(app, raise_server_exceptions=False) as c:
         r = c.get("/api/leaderboards")
     assert r.status_code == 500

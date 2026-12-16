@@ -77,3 +77,26 @@ async def test_fetch_retries_once_on_server_error():
 async def test_fetch_throws_when_server_keeps_failing():
     with pytest.raises(httpx.HTTPStatusError):
         await ArenaSource(client_for(lambda _: httpx.Response(503)), retry_delay=0).fetch()
+
+
+async def test_fetch_retries_once_after_a_timeout():
+    calls = 0
+
+    def handler(request):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise httpx.ReadTimeout("timeout", request=request)
+        return httpx.Response(200, text=fx("arena-text.json"))
+
+    boards = await ArenaSource(client_for(handler), retry_delay=0).fetch()
+    assert len(boards) == 2
+    assert calls == 3  # text: timeout rồi 200; webdev: 200
+
+
+async def test_fetch_throws_when_timeout_repeats():
+    def handler(request):
+        raise httpx.ReadTimeout("timeout", request=request)
+
+    with pytest.raises(httpx.ReadTimeout):
+        await ArenaSource(client_for(handler), retry_delay=0).fetch()

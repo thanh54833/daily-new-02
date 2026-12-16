@@ -25,6 +25,7 @@ class Settings:
     scheduler_enabled: bool = True
     github_repos: tuple[str, ...] = DEFAULT_GITHUB_REPOS
     github_token: str | None = None
+    refresh_token: str | None = None  # bearer cho POST refresh; không đặt thì refresh luôn 403
     artificial_analysis_api_key: str | None = None
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     intervals: dict[str, timedelta] = field(default_factory=dict)
@@ -50,6 +51,7 @@ class Settings:
             scheduler_enabled=e.get("LEADERBOARD_SCHEDULER_ENABLED", "true").lower() != "false",
             github_repos=csv("LEADERBOARD_GITHUB_REPOS", DEFAULT_GITHUB_REPOS),
             github_token=e.get("LEADERBOARD_GITHUB_TOKEN") or None,
+            refresh_token=e.get("LEADERBOARD_REFRESH_TOKEN") or None,
             artificial_analysis_api_key=e.get("LEADERBOARD_ARTIFICIAL_ANALYSIS_API_KEY") or None,
             cors_origins=csv("CORS_ORIGINS", ("http://localhost:5173",)),
             intervals=intervals,
