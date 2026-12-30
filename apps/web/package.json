@@ -13,12 +13,12 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-query": "^5.108.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.3",
@@ -26,13 +26,13 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "babel-plugin-react-compiler": "^1.0.0",
-    "impeccable": "4.13.16",
+    "impeccable": "4.13.20",
     "jsdom": "^29.1.1",
-    "oxlint": "^1.97.0",
-    "typescript": "~7.0.2",
-    "vite": "^8.4.3",
+    "oxlint": "^1.99.0",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^4.1.12"
   }
 }
